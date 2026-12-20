@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [4.0.8] — 2026-12-20
+
 ### Added
 
 - **Comando de voz (Premium, #52)**: botão de microfone no player e na Busca para TV, celular e central multimídia. Entende "próximo canal", "canal 5", "abrir Globo", "categoria esportes", "pausar", "silenciar", "trocar legenda" e variações. Com mais de um canal parecido, pergunta qual. Novos links `tartatv://canal/…` e `tartatv://categoria/…`. Comandos, testes e limitações em `docs/VOZ.md`.
