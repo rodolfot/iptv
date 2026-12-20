@@ -1315,8 +1315,7 @@ fun PlayerScreen(
                 ) {
                     androidx.compose.material3.Icon(
                         Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.back),
-                        tint = Color.White
+                        contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.back)
                     )
                 }
                 // Engrenagem: abre o painel de opções do player (aspect ratio,
@@ -1324,8 +1323,7 @@ fun PlayerScreen(
                 com.iptv.app.ui.common.TouchableButton(onClick = { showOptions = true }) {
                     androidx.compose.material3.Icon(
                         Icons.Filled.Tune,
-                        contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_options),
-                        tint = Color.White
+                        contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_options)
                     )
                 }
                 // Comando de voz (#52): some sem reconhecimento de voz no aparelho.
@@ -1344,8 +1342,7 @@ fun PlayerScreen(
                     }) {
                         androidx.compose.material3.Icon(
                             Icons.Filled.SkipNext,
-                            contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_next_movie),
-                            tint = Color.White
+                            contentDescription = androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_next_movie)
                         )
                     }
                 }

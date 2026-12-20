@@ -451,10 +451,7 @@
     <string name="premium_benefit_noads">No ads</string>
     <string name="premium_benefit_profiles">Unlimited profiles and lists (free: 2)</string>
     <string name="premium_benefit_web">Ad-free web player with the same key</string>
-    <string name="premium_benefit_catchup">Watch past programmes (from the EPG)</string>
     <string name="premium_benefit_subtitles">External subtitles (SRT/VTT)</string>
-    <string name="premium_benefit_multiview">Multi-View: 2 to 4 channels at once</string>
-    <string name="premium_benefit_pvr">Channel recording</string>
     <string name="premium_benefit_sync">Favorites and progress synced across devices</string>
     <string name="premium_benefit_soon">%1$s (coming soon)</string>
     <string name="premium_paywall_title">Go Premium</string>

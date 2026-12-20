@@ -11,8 +11,14 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 - **Comando de voz (Premium, #52)**: botão de microfone no player e na Busca para TV, celular e central multimídia. Entende "próximo canal", "canal 5", "abrir Globo", "categoria esportes", "pausar", "silenciar", "trocar legenda" e variações. Com mais de um canal parecido, pergunta qual. Novos links `tartatv://canal/…` e `tartatv://categoria/…`. Comandos, testes e limitações em `docs/VOZ.md`.
 - A sessão de mídia informa canal, categoria e logo ao sistema e continua ativa no mini-player: ⏭/⏮ do fone ou do carro trocam de canal também ali.
 
+### Changed
+
+- **Nova identidade visual (#53)**: marca "TV" num traço só, amarelo sobre índigo, no ícone, banner da TV, abertura, carregamento, notificações e em todas as telas.
+- A tela "Seja Premium" e a loja deixam de anunciar programas que já passaram, Multi-View e gravação.
+
 ### Fixed
 
+- **Ativar a chave na tela "Seja Premium" pela TV**: o controle não alcançava o campo da chave. No celular, a lista de benefícios em Configurações não fica mais espremida.
 - **Conteúdo adulto sem PIN**: a Busca, a busca global da TV e os links `tartatv://play` mostravam ou abriam canais e filmes adultos sem pedir o PIN. Agora ficam escondidos enquanto trancados, e os links pedem o PIN.
 - O mini-player mostrava (e reabria) o canal anterior depois de trocar de canal em tela cheia.
 - **Tecla de busca do controle com um diálogo aberto** (senha, Premium, faixas…): o diálogo sumia e não abria mais até reiniciar o app.

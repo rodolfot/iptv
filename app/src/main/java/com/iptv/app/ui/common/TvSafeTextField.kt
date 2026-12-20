@@ -23,6 +23,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
@@ -55,6 +56,7 @@ fun TvSafeTextField(
 ) {
     var editing by remember { mutableStateOf(false) }
     var wasEditing by remember { mutableStateOf(false) }
+    var focused by remember { mutableStateOf(false) }
     val editorFocus = remember { FocusRequester() }
     val displayFocus = remember { FocusRequester() }
     val keyboard = LocalSoftwareKeyboardController.current
@@ -76,7 +78,7 @@ fun TvSafeTextField(
     }
 
     val shape = RoundedCornerShape(10.dp)
-    val borderColor = if (editing) MaterialTheme.colorScheme.primary else Color(0x40FFFFFF)
+    val borderColor = if (editing || focused) MaterialTheme.colorScheme.primary else Color(0x40FFFFFF)
     val transform = if (isPassword) PasswordVisualTransformation() else visualTransformation
     val display = when {
         value.isEmpty() -> label
@@ -94,6 +96,7 @@ fun TvSafeTextField(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
+                .onFocusChanged { focused = it.hasFocus }
                 .clip(shape)
                 .background(MaterialTheme.colorScheme.surface)
                 .border(2.dp, borderColor, shape)

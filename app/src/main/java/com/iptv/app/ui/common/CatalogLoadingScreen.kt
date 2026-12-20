@@ -75,7 +75,7 @@ fun CatalogLoadingScreen(progress: CatalogCacheRepository.BootstrapProgress? = n
             LinearProgressIndicator(
                 progress = { step / 4f },
                 modifier = Modifier.width(260.dp),
-                color = Brand.Sky,
+                color = Brand.Yellow,
                 trackColor = Color.White.copy(alpha = 0.15f)
             )
             Text(

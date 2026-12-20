@@ -17,23 +17,25 @@ import androidx.tv.material3.Shapes
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 
-private val Background = Color(0xFF0B121C) // azul-marinho da identidade 4.0 (#30)
-private val Surface = Color(0xFF141A22)
-private val SurfaceVariant = Color(0xFF1C2430)
-private val Primary = Color(0xFF00B7FF)
-private val OnPrimary = Color(0xFF001620)
+private val Background = Color(0xFF130E26) // índigo da identidade (#53)
+private val Surface = Color(0xFF1C1634)
+private val SurfaceVariant = Color(0xFF292146)
+private val Primary = Color(0xFFFFC42E)
+private val OnPrimary = Color(0xFF1D1638)
 private val TextPrimary = Color(0xFFF2F4F8)
-private val TextSecondary = Color(0xFF9AA4B2)
-private val Accent = Color(0xFFFFB800)
+private val TextSecondary = Color(0xFFA9A3C2)
+private val Accent = Color(0xFFB9A8FF)
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 private val IptvColors = darkColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
-    primaryContainer = Color(0xFF003E5C),
+    primaryContainer = Color(0xFF4A3D82),
     onPrimaryContainer = TextPrimary,
     secondary = Accent,
-    onSecondary = Color(0xFF1A1300),
+    onSecondary = Color(0xFF1D1638),
+    secondaryContainer = Color(0xFF3A3062),
+    onSecondaryContainer = TextPrimary,
     background = Background,
     onBackground = TextPrimary,
     surface = Surface,
@@ -86,11 +88,11 @@ private val IptvShapes = Shapes(
 private val IptvColorsM3 = m3DarkColorScheme(
     primary = Primary,
     onPrimary = OnPrimary,
-    primaryContainer = Color(0xFF003E5C),
+    primaryContainer = Color(0xFF4A3D82),
     onPrimaryContainer = TextPrimary,
     secondary = Accent,
-    onSecondary = Color(0xFF1A1300),
-    secondaryContainer = SurfaceVariant,
+    onSecondary = Color(0xFF1D1638),
+    secondaryContainer = Color(0xFF3A3062),
     onSecondaryContainer = TextPrimary,
     background = Background,
     onBackground = TextPrimary,
@@ -98,6 +100,12 @@ private val IptvColorsM3 = m3DarkColorScheme(
     onSurface = TextPrimary,
     surfaceVariant = SurfaceVariant,
     onSurfaceVariant = TextSecondary,
+    // Fundo de diálogos, menus e barras do material3 (o padrão é cinza).
+    surfaceContainerLowest = Background,
+    surfaceContainerLow = Surface,
+    surfaceContainer = Surface,
+    surfaceContainerHigh = Color(0xFF221A3E),
+    surfaceContainerHighest = SurfaceVariant,
     outline = Color(0x55FFFFFF),
     outlineVariant = Color(0x22FFFFFF)
 )

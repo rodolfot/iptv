@@ -451,10 +451,7 @@
     <string name="premium_benefit_noads">Senza pubblicità</string>
     <string name="premium_benefit_profiles">Profili e liste illimitati (gratis: 2)</string>
     <string name="premium_benefit_web">Player web senza pubblicità con la stessa chiave</string>
-    <string name="premium_benefit_catchup">Guardare i programmi già andati in onda (dall\'EPG)</string>
     <string name="premium_benefit_subtitles">Sottotitoli esterni (SRT/VTT)</string>
-    <string name="premium_benefit_multiview">Multi-View: da 2 a 4 canali insieme</string>
-    <string name="premium_benefit_pvr">Registrazione dei canali</string>
     <string name="premium_benefit_sync">Preferiti e progressi sincronizzati tra dispositivi</string>
     <string name="premium_benefit_soon">%1$s (in arrivo)</string>
     <string name="premium_paywall_title">Passa a Premium</string>

@@ -1,13 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="background">#0B121C</color>
-    <!-- Fundo do ícone adaptativo (identidade 4.0, #30). -->
-    <color name="ic_launcher_background">#0B121C</color>
-    <color name="surface">#141A22</color>
-    <color name="primary">#00B7FF</color>
-    <color name="on_primary">#001620</color>
+    <color name="background">#130E26</color>
+    <!-- Fundo do ícone adaptativo (#53). -->
+    <color name="ic_launcher_background">#FFC42E</color>
+    <color name="surface">#1C1634</color>
+    <color name="primary">#FFC42E</color>
+    <color name="on_primary">#1D1638</color>
     <color name="text_primary">#F2F4F8</color>
-    <color name="text_secondary">#9AA4B2</color>
-    <color name="accent">#FFB800</color>
+    <color name="text_secondary">#A9A3C2</color>
+    <color name="accent">#B9A8FF</color>
     <color name="error">#FF5252</color>
 </resources>

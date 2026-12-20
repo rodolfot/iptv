@@ -1,21 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  Monochrome small-icon for status-bar notifications. Android applies only the
-  alpha channel of this drawable, so we render the TartaTV "T+V" mark as a flat
-  white silhouette inscribed in a 24dp viewport.
+  Ícone monocromático da barra de status: o Android usa só o canal alfa.
+  Mesma geometria de ui/common/BrandLogo.kt (coordenadas 0–100).
 -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="24dp"
     android:height="24dp"
-    android:viewportWidth="24"
-    android:viewportHeight="24"
+    android:viewportWidth="100"
+    android:viewportHeight="100"
     android:tint="#FFFFFF">
-    <!-- T -->
     <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M2,5 L13,5 L13,8.4 L9.05,8.4 L9.05,19 L5.95,19 L5.95,8.4 L2,8.4 Z" />
-    <!-- V -->
-    <path
-        android:fillColor="#FFFFFF"
-        android:pathData="M13.5,5 L16.4,5 L18.5,13.4 L20.6,5 L23.5,5 L19.9,19 L17.1,19 Z" />
+        android:strokeColor="#FFFFFF"
+        android:strokeWidth="14"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round"
+        android:pathData="M13,29 H55 L70,73 L87,29 M34,29 V73" />
 </vector>

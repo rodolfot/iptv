@@ -1,5 +1,14 @@
 package com.iptv.app.ui.premium
 
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.width
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.window.DialogProperties
 import android.graphics.Bitmap
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -8,7 +17,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -85,8 +93,11 @@ fun PremiumPaywallDialog(
 ) {
     val state by vm.license.state.collectAsState()
     LaunchedEffect(state.premium) { if (feature != null && state.has(feature)) onDismiss() }
+    val wide = premiumOfferIsWide()
+    val keyField = remember { FocusRequester() }
     AlertDialog(
         onDismissRequest = onDismiss,
+        properties = DialogProperties(usePlatformDefaultWidth = !wide),
         title = { Text(stringResource(R.string.premium_paywall_title)) },
         text = {
             Column(
@@ -100,42 +111,71 @@ fun PremiumPaywallDialog(
                         color = MaterialTheme.colorScheme.primary
                     )
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
-                    Column(
-                        modifier = Modifier.widthIn(max = 320.dp),
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        PremiumBenefitsList()
-                    }
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(6.dp)
-                    ) {
-                        val url = premiumBuyUrl(state.deviceId)
-                        PremiumQrCode(url, size = 150.dp)
-                        Text(
-                            stringResource(R.string.premium_paywall_scan),
-                            style = MaterialTheme.typography.labelSmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant
-                        )
-                        Text(
-                            portalBaseUrl().removePrefix("https://") + "/comprar",
-                            style = MaterialTheme.typography.labelMedium
-                        )
-                    }
-                }
+                PremiumOffer(state.deviceId)
                 Text(
                     stringResource(R.string.premium_paywall_have_key),
                     style = MaterialTheme.typography.titleSmall,
                     modifier = Modifier.padding(top = 4.dp)
                 )
-                PremiumSettingsContent(showOffer = false)
+                PremiumSettingsContent(showOffer = false, keyFieldModifier = Modifier.focusRequester(keyField))
             }
         },
         confirmButton = {
-            TextButton(onClick = onDismiss) { Text(stringResource(R.string.premium_paywall_later)) }
+            // A chave fica dentro da rolagem: sem o atalho, o ↑ do controle não
+            // saía deste botão quando o campo estava fora da área visível.
+            TextButton(
+                onClick = onDismiss,
+                modifier = Modifier.focusProperties { if (vm.license.isConfigured) up = keyField }
+            ) { Text(stringResource(R.string.premium_paywall_later)) }
         }
     )
+}
+
+/** Cabe a lista de benefícios ao lado do QR (TV, tablet, celular deitado). */
+@Composable
+private fun premiumOfferIsWide(): Boolean = LocalConfiguration.current.screenWidthDp >= 600
+
+/** Benefícios e QR da loja: lado a lado na tela larga, empilhados no celular. */
+@Composable
+fun PremiumOffer(deviceId: String) {
+    val benefits: @Composable () -> Unit = {
+        Column(verticalArrangement = Arrangement.spacedBy(6.dp)) { PremiumBenefitsList() }
+    }
+    val qr: @Composable () -> Unit = {
+        Column(
+            modifier = Modifier.width(150.dp),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(6.dp)
+        ) {
+            PremiumQrCode(premiumBuyUrl(deviceId), size = 120.dp)
+            Text(
+                stringResource(R.string.premium_paywall_scan),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                portalBaseUrl().removePrefix("https://") + "/comprar",
+                style = MaterialTheme.typography.labelMedium,
+                textAlign = TextAlign.Center
+            )
+        }
+    }
+    if (premiumOfferIsWide()) {
+        Row(horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+            Box(Modifier.weight(1f)) { benefits() }
+            qr()
+        }
+    } else {
+        Column(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(14.dp)
+        ) {
+            Box(Modifier.fillMaxWidth()) { benefits() }
+            qr()
+        }
+    }
 }
 
 /** ✓ para o que já existe, relógio para "em breve". */

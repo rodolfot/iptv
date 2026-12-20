@@ -10,8 +10,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 
 /**
- * Splash com a identidade 4.0 (#30): marca "T" no anel luminoso e
- * "Tarta TV". Mostrado enquanto o RootViewModel ainda não emitiu o primeiro
+ * Splash com a marca (#53) se desenhando. Mostrado enquanto o RootViewModel ainda não emitiu o primeiro
  * estado do DataStore — em TVs lentas isso leva ~1-2s e antes mostrava uma
  * tela preta.
  */
@@ -27,7 +26,7 @@ fun SplashScreen() {
     }
 }
 
-/** Fundo azul-marinho com um leve halo no centro, como na vinheta. */
+/** Fundo índigo com um leve halo no centro. */
 val BrandBackground: Brush = Brush.radialGradient(
-    listOf(Color(0xFF16222F), Brand.Navy)
+    listOf(Color(0xFF2A2050), Color(0xFF130E26))
 )

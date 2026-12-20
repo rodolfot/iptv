@@ -80,15 +80,20 @@ fun TouchableButton(
         // Aqui fixamos contraste em todos os 4 estados (default/focused/
         // pressed/disabled).
         val tvScheme = androidx.tv.material3.MaterialTheme.colorScheme
-        val tvContent: @Composable RowScope.() -> Unit = if (compact) {
-            {
-                CompositionLocalProvider(
-                    LocalTextStyle provides androidx.tv.material3.MaterialTheme.typography.labelMedium
-                ) {
-                    content()
-                }
+        // O botão de TV só informa a cor do conteúdo aos componentes do
+        // tv.material3; textos e ícones do material3 ficavam brancos também no
+        // foco — ilegíveis sobre o amarelo.
+        val tvContent: @Composable RowScope.() -> Unit = {
+            CompositionLocalProvider(
+                androidx.compose.material3.LocalContentColor provides
+                    androidx.tv.material3.LocalContentColor.current,
+                LocalTextStyle provides
+                    if (compact) androidx.tv.material3.MaterialTheme.typography.labelMedium
+                    else LocalTextStyle.current
+            ) {
+                content()
             }
-        } else content
+        }
         val tvPadding = if (compact) PaddingValues(horizontal = 10.dp, vertical = 4.dp) else null
         if (selected) {
             androidx.tv.material3.Button(

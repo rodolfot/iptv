@@ -571,13 +571,13 @@ private fun TopBar(
                 )
             }
         }
-        // Logo animado da identidade 4.0 no lugar do nome por extenso (#37).
+        // Logo animado no lugar do nome por extenso (#37).
         com.iptv.app.ui.common.AnimatedTartaLogo(size = 40.dp)
         // Dois indicadores distintos:
-        //  - Selecionado (após OK): pílula azul preenchida (mostra qual menu
+        //  - Selecionado (após OK): pílula preenchida (mostra qual menu
         //    está realmente ativo, mesmo quando o foco está em outro lugar).
         //  - Focado (navegando com D-pad, ainda não confirmou): contorno
-        //    azul vazado, fundo transparente.
+        //    vazado, fundo transparente.
         // Antes só o foco era destacado e a seleção real ficava invisível.
         var focusedIndex by remember(selectedIndex) { mutableStateOf(selectedIndex) }
         // Quando o TabRow recebe foco vindo do conteúdo abaixo (D-pad pra
@@ -641,8 +641,8 @@ private fun TopBar(
                     onClick = { onSelected(spec.key) },
                     modifier = Modifier.focusRequester(tabRequesters[index]),
                     // Contraste de texto por estado:
-                    //  - selecionado (pílula azul preenchida) → branco;
-                    //  - apenas focado (contorno) → azul;
+                    //  - selecionado (pílula preenchida) → cor sobre o destaque;
+                    //  - apenas focado (contorno) → cor de destaque;
                     //  - inativo → cinza.
                     colors = androidx.tv.material3.TabDefaults.pillIndicatorTabColors(
                         contentColor = if (isFocusedOnly) primary
@@ -660,12 +660,17 @@ private fun TopBar(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(6.dp)
                     ) {
-                        androidx.compose.material3.Icon(
-                            spec.icon,
-                            contentDescription = null,
-                            modifier = Modifier.size(14.dp)
-                        )
-                        Text(stringResource(spec.label), style = MaterialTheme.typography.labelMedium)
+                        androidx.compose.runtime.CompositionLocalProvider(
+                            androidx.compose.material3.LocalContentColor provides
+                                androidx.tv.material3.LocalContentColor.current
+                        ) {
+                            androidx.compose.material3.Icon(
+                                spec.icon,
+                                contentDescription = null,
+                                modifier = Modifier.size(14.dp)
+                            )
+                            Text(stringResource(spec.label), style = MaterialTheme.typography.labelMedium)
+                        }
                     }
                 }
             }

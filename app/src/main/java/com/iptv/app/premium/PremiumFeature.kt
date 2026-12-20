@@ -30,10 +30,7 @@ enum class PremiumFeature(
     UI_SCALE("uiscale", R.string.premium_benefit_uiscale, true, inAllPlans = true),
     /** Comando de voz (#52). */
     VOICE("voice", R.string.premium_benefit_voice, true, inAllPlans = true),
-    CATCHUP("catchup", R.string.premium_benefit_catchup, false),
     SUBTITLES("subtitles", R.string.premium_benefit_subtitles, false),
-    MULTIVIEW("multiview", R.string.premium_benefit_multiview, false),
-    PVR("pvr", R.string.premium_benefit_pvr, false),
     SYNC("sync", R.string.premium_benefit_sync, false);
 
     companion object {
