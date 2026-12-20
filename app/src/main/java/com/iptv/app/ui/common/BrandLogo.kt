@@ -1,6 +1,5 @@
 package com.iptv.app.ui.common
 
-import androidx.compose.animation.core.FastOutSlowInEasing
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -55,7 +54,8 @@ private class MarkPaths(side: Float) {
 
     /** Trecho do traço entre [from] e [to] (0–1). */
     fun segment(from: Float, to: Float): Path = Path().apply {
-        if (to > from) measures.forEach { it.getSegment(it.length * from, it.length * to, this, true) }
+        // Trecho mínimo: abaixo disso a ponta redonda viraria um ponto solto.
+        if (to - from > 0.04f) measures.forEach { it.getSegment(it.length * from, it.length * to, this, true) }
     }
 
     private fun path(vararg p: Float) = Path().apply {
@@ -143,7 +143,7 @@ fun BrandLoader(
                 initialValue = 0f,
                 targetValue = 2f,
                 animationSpec = infiniteRepeatable(
-                    tween(2200, easing = FastOutSlowInEasing),
+                    tween(1900, easing = LinearEasing),
                     RepeatMode.Restart
                 ),
                 label = "brand-trace"
