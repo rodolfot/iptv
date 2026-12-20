@@ -482,4 +482,12 @@
     <string name="settings_ui_scale_hint">Aumenta ou diminui textos, botões e cards. No automático a central multimídia já abre ampliada.</string>
     <string name="premium_benefit_uiscale">Tamanho da interface ajustável (gratuito: automático ou 85%)</string>
     <string name="settings_ui_scale_locked">%1$s 🔒 Premium</string>
+    <string name="voice_button">Comando de voz</string>
+    <string name="voice_prompt">Diga: próximo canal, canal 5, abrir Globo…</string>
+    <string name="voice_choose_title">Qual deles?</string>
+    <string name="voice_not_found">Não encontrei “%1$s”</string>
+    <string name="voice_nothing_playing">Não há o que controlar agora</string>
+    <string name="voice_unavailable">O reconhecimento de voz não está disponível neste aparelho</string>
+    <string name="voice_blocked">Conteúdo bloqueado neste perfil</string>
+    <string name="premium_benefit_voice">Comando de voz</string>
 </resources>

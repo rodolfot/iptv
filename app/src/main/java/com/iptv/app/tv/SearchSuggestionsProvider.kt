@@ -10,6 +10,7 @@ import android.net.Uri
 import android.provider.BaseColumns
 import com.iptv.app.R
 import com.iptv.app.data.cache.CatalogCacheRepository
+import com.iptv.app.domain.model.ContentType
 import com.iptv.app.ui.player.PlayerArgs
 import com.iptv.app.ui.player.PlayerKind
 import dagger.hilt.EntryPoint
@@ -31,6 +32,7 @@ class SearchSuggestionsProvider : ContentProvider() {
     @InstallIn(SingletonComponent::class)
     interface Deps {
         fun catalog(): CatalogCacheRepository
+        fun guard(): com.iptv.app.data.cache.ContentGuard
     }
 
     override fun onCreate(): Boolean = true
@@ -47,9 +49,10 @@ class SearchSuggestionsProvider : ContentProvider() {
         // Sem texto digitado o último segmento é o próprio path padrão.
         if (query == SearchManager.SUGGEST_URI_PATH_QUERY || query.trim().length < 2) return null
 
-        val repo = EntryPointAccessors.fromApplication(
+        val deps = EntryPointAccessors.fromApplication(
             ctx.applicationContext, Deps::class.java
-        ).catalog()
+        )
+        val repo = deps.catalog()
 
         val cols = arrayOf(
             BaseColumns._ID,
@@ -65,7 +68,9 @@ class SearchSuggestionsProvider : ContentProvider() {
         runCatching {
             runBlocking {
                 var id = 0L
-                repo.searchLive(query, 8).forEach { ch ->
+                // A busca da TV é pública: adulto nunca aparece nela.
+                val rules = deps.guard().rules(ignoreUnlock = true)
+                repo.searchLive(query).filter { rules.isVisible(ContentType.LIVE, it.categoryId) }.take(8).forEach { ch ->
                     val link = PlayerArgs.toDeepLink(
                         PlayerArgs(
                             kind = PlayerKind.LIVE,
@@ -77,7 +82,7 @@ class SearchSuggestionsProvider : ContentProvider() {
                     )
                     cursor.addRow(arrayOf(id++, ch.name, liveLabel, ch.logoUrl, link, Intent.ACTION_VIEW))
                 }
-                repo.searchMovies(query, 8).forEach { m ->
+                repo.searchMovies(query).filter { rules.isVisible(ContentType.MOVIE, it.categoryId) }.take(8).forEach { m ->
                     val link = PlayerArgs.toDeepLink(
                         PlayerArgs(
                             kind = PlayerKind.MOVIE,

@@ -480,4 +480,12 @@
     <string name="settings_ui_scale_hint">Agrandit ou réduit textes, boutons et vignettes. En automatique, l\'autoradio est déjà agrandi.</string>
     <string name="premium_benefit_uiscale">Taille de l\'interface réglable (gratuit : automatique ou 85 %)</string>
     <string name="settings_ui_scale_locked">%1$s 🔒 Premium</string>
+    <string name="voice_button">Commande vocale</string>
+    <string name="voice_prompt">Dites en portugais : próximo canal, canal 5, abrir Globo…</string>
+    <string name="voice_choose_title">Lequel ?</string>
+    <string name="voice_not_found">« %1$s » introuvable</string>
+    <string name="voice_nothing_playing">Rien à contrôler pour le moment</string>
+    <string name="voice_unavailable">La reconnaissance vocale n’est pas disponible sur cet appareil</string>
+    <string name="voice_blocked">Contenu bloqué dans ce profil</string>
+    <string name="premium_benefit_voice">Commandes vocales (en portugais)</string>
 </resources>

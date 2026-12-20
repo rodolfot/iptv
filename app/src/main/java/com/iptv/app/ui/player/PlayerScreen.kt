@@ -122,8 +122,26 @@ data class PlayableItem(
     val movieContainer: String? = null,
     val movieCategory: String? = null,
     val seriesTitle: String? = null,
-    val seriesCover: String? = null
+    val seriesCover: String? = null,
+    /** Categoria e imagem mostradas na sessão de mídia do sistema (#52). */
+    val category: String? = null,
+    val artwork: String? = null
 )
+
+/** Item do Media3 com título, categoria e capa para a sessão de mídia. */
+private fun PlayableItem.toMediaItem(): MediaItem = MediaItem.Builder()
+    .setUri(url)
+    .setMediaMetadata(
+        androidx.media3.common.MediaMetadata.Builder()
+            .setTitle(title)
+            .setArtist(category ?: seriesTitle)
+            .setArtworkUri(
+                (artwork ?: moviePoster ?: seriesCover)
+                    ?.takeIf { it.isNotBlank() }?.let(android.net.Uri::parse)
+            )
+            .build()
+    )
+    .build()
 
 @HiltViewModel
 class PlayerViewModel @Inject constructor(
@@ -132,6 +150,7 @@ class PlayerViewModel @Inject constructor(
     private val movieProgressDao: MovieProgressDao,
     private val seriesProgressDao: SeriesProgressDao,
     private val liveCache: LiveCacheDao,
+    private val categoryCache: com.iptv.app.data.db.CategoryCacheDao,
     private val liveHistoryDao: com.iptv.app.data.db.LiveHistoryDao,
     private val settingsStore: com.iptv.app.data.prefs.SettingsStore,
     private val currentProfile: CurrentProfile,
@@ -285,7 +304,15 @@ class PlayerViewModel @Inject constructor(
         // Canal importado via M3U traz a URL direta; senão monta a do Xtream.
         val url = cached?.streamUrl ?: repo.liveStreamUrl(streamId, hls = hls)
         _state.value = PlayerUiState(
-            items = listOf(PlayableItem(url, title)),
+            items = listOf(
+                PlayableItem(
+                    url,
+                    title,
+                    category = cached?.categoryId
+                        ?.let { categoryCache.nameOf(com.iptv.app.domain.model.ContentType.LIVE, it) },
+                    artwork = cached?.logoUrl
+                )
+            ),
             title = title,
             isLive = true,
             liveSiblings = siblings,
@@ -511,6 +538,21 @@ fun PlayerScreen(
         }
     }
 
+    // Zapping também não muda o `args`: sem isto o mini-player mostrava (e
+    // reabria) o canal de antes da troca.
+    LaunchedEffect(state.liveStreamId, state.liveSiblings) {
+        if (!state.isLive || state.liveStreamId < 0) return@LaunchedEffect
+        holder?.liveSiblings = state.liveSiblings
+        if (holder?.args?.value?.streamId != state.liveStreamId) {
+            holder?.args?.value = PlayerArgs(
+                kind = PlayerKind.LIVE,
+                streamId = state.liveStreamId,
+                title = state.title,
+                containerExtension = null
+            )
+        }
+    }
+
     // Enable PiP for this screen, restore previous state on dispose.
     DisposableEffect(Unit) {
         val activity = context as? com.iptv.app.MainActivity
@@ -623,7 +665,7 @@ fun PlayerScreen(
                 gate.await()
             }
         }
-        val mediaItems = state.items.map { MediaItem.fromUri(it.url) }
+        val mediaItems = state.items.map { it.toMediaItem() }
         exo.setMediaItems(mediaItems, state.currentIndex, state.items.getOrNull(state.currentIndex)?.startPositionMs ?: 0L)
         exo.prepare()
         exo.playWhenReady = true
@@ -1044,13 +1086,54 @@ fun PlayerScreen(
         playerView.useController = !inPip
         if (inPip) playerView.hideController()
     }
-    // Botões do volante / Bluetooth / fones (#23).
-    rememberPlayerMediaSession(
-        player = exo,
-        isLive = state.isLive,
-        onNext = { vm.zapLive(1) },
-        onPrevious = { vm.zapLive(-1) }
-    )
+    // Volante, Bluetooth, fones, assistente e voz (#23, #52) chegam por aqui.
+    val currentMinimize by androidx.compose.runtime.rememberUpdatedState(onMinimize)
+    DisposableEffect(holder, exo) {
+        val controls = object : PlayerControls {
+            override fun skip(delta: Int): Boolean {
+                // Durante o anúncio não há troca de conteúdo.
+                if (adBreak != null) return true
+                if (state.isLive) {
+                    if (state.liveSiblings.size < 2 || state.liveIndex < 0) return false
+                    vm.zapLive(delta)
+                    return true
+                }
+                if (delta > 0) {
+                    when {
+                        exo.hasNextMediaItem() -> exo.seekToNextMediaItem()
+                        state.movieIndex in 0 until state.movieSiblings.lastIndex -> vm.stepMovie(1)
+                        else -> return false
+                    }
+                } else {
+                    exo.seekToPrevious()
+                }
+                return true
+            }
+
+            override fun open(args: PlayerArgs): Boolean {
+                // Pre-roll em andamento: a troca entra como tela nova.
+                if (adBreak != null) return false
+                state.items.getOrNull(exo.currentMediaItemIndex)?.let {
+                    vm.saveProgress(it, exo.currentPosition, exo.duration.coerceAtLeast(0L))
+                }
+                holder?.args?.value = args
+                vm.load(args)
+                return true
+            }
+
+            override fun openTracks(): Boolean {
+                showTracks = true
+                return true
+            }
+
+            override fun close(): Boolean {
+                currentMinimize()
+                return true
+            }
+        }
+        holder?.controls = controls
+        onDispose { if (holder?.controls === controls) holder.controls = null }
+    }
     Box(
         modifier = Modifier
             .fillMaxSize()
@@ -1245,6 +1328,8 @@ fun PlayerScreen(
                         tint = Color.White
                     )
                 }
+                // Comando de voz (#52): some sem reconhecimento de voz no aparelho.
+                com.iptv.app.voice.VoiceButton()
                 // Próximo filme da categoria/filtro atual. Só aparece quando há
                 // um próximo na fila publicada pela tela de filmes.
                 val hasNextMovie = state.movieIndex in 0 until state.movieSiblings.lastIndex

@@ -47,7 +47,10 @@ import com.iptv.app.ui.player.PlayerKind
 fun LiveSection(
     vm: HomeViewModel,
     parental: ParentalSession,
-    onPlay: (PlayerArgs) -> Unit
+    onPlay: (PlayerArgs) -> Unit,
+    /** Categoria pedida por voz ou deep link (#52), já conferida pelo ContentGuard. */
+    requestedCat: String? = null,
+    onRequestedCatConsumed: () -> Unit = {}
 ) {
     // Helper local: clicar num canal toca direto. A tela de detalhe (EPG +
     // favoritos) deixou de ser usada via Ao Vivo — preview no painel da
@@ -85,6 +88,14 @@ fun LiveSection(
     var localFilter by rememberSaveable(selectedCat) { mutableStateOf("") }
     var categoryFilter by rememberSaveable { mutableStateOf("") }
 
+    // Antes do auto-load da primeira categoria, que só age sem seleção.
+    LaunchedEffect(requestedCat) {
+        requestedCat?.let {
+            selectedCat = it
+            vm.loadChannels(it)
+            onRequestedCatConsumed()
+        }
+    }
     LaunchedEffect(Unit) {
         if (cats.items.isEmpty()) vm.loadLiveCategories()
     }

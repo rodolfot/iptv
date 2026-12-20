@@ -162,6 +162,23 @@ fun WithScaledEnvironment(env: ScaledEnvironment?, content: @Composable () -> Un
     }
 }
 
+/**
+ * Ignora a tecla de busca/voz enquanto o diálogo está aberto. Sem isto o
+ * Android fecha a janela por conta própria, sem chamar onDismissRequest: o
+ * estado da tela continuava "aberto" e o diálogo não aparecia mais (#52).
+ */
+@Composable
+private fun IgnoreSearchKey() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    androidx.compose.runtime.DisposableEffect(view) {
+        val listener = androidx.core.view.ViewCompat.OnUnhandledKeyEventListenerCompat { _, event ->
+            event.keyCode == android.view.KeyEvent.KEYCODE_SEARCH
+        }
+        androidx.core.view.ViewCompat.addOnUnhandledKeyEventListener(view, listener)
+        onDispose { androidx.core.view.ViewCompat.removeOnUnhandledKeyEventListener(view, listener) }
+    }
+}
+
 /** [androidx.compose.ui.window.Dialog] respeitando a escala da interface. */
 @Composable
 fun Dialog(
@@ -171,6 +188,7 @@ fun Dialog(
 ) {
     val env = LocalScaledEnvironment.current
     androidx.compose.ui.window.Dialog(onDismissRequest = onDismissRequest, properties = properties) {
+        IgnoreSearchKey()
         WithScaledEnvironment(env, content)
     }
 }
@@ -192,7 +210,10 @@ fun AlertDialog(
         slot?.let { s -> { WithScaledEnvironment(env, s) } }
     androidx.compose.material3.AlertDialog(
         onDismissRequest = onDismissRequest,
-        confirmButton = wrap(confirmButton)!!,
+        confirmButton = {
+            IgnoreSearchKey()
+            WithScaledEnvironment(env, confirmButton)
+        },
         modifier = modifier,
         dismissButton = wrap(dismissButton),
         icon = wrap(icon),

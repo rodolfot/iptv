@@ -36,6 +36,9 @@ interface CategoryCacheDao {
     @Query("SELECT isAdult FROM category_cache WHERE type = :type AND id = :id LIMIT 1")
     suspend fun isAdult(type: ContentType, id: String): Boolean?
 
+    @Query("SELECT name FROM category_cache WHERE type = :type AND id = :id LIMIT 1")
+    suspend fun nameOf(type: ContentType, id: String): String?
+
     @Query("DELETE FROM category_cache WHERE type = :type")
     suspend fun clear(type: ContentType)
 
@@ -59,6 +62,13 @@ interface LiveCacheDao {
 
     @Query("SELECT * FROM live_cache WHERE streamId = :streamId LIMIT 1")
     suspend fun getById(streamId: Int): LiveChannelCacheEntity?
+
+    /** Número mostrado na lista; o provedor pode repetir entre categorias. */
+    @Query("SELECT * FROM live_cache WHERE num = :num ORDER BY name COLLATE NOCASE")
+    suspend fun getByNum(num: Int): List<LiveChannelCacheEntity>
+
+    @Query("SELECT * FROM live_cache ORDER BY name COLLATE NOCASE")
+    suspend fun getAll(): List<LiveChannelCacheEntity>
 
     /** Canais da mesma categoria, na mesma ordem do drawer — usado para o
      *  zapping (botões esquerda/direita do controle) no player Ao Vivo. */
@@ -142,6 +152,9 @@ interface MovieCacheDao {
 
     @Query("SELECT * FROM movie_cache ORDER BY addedTimestamp DESC")
     fun observeAll(): Flow<List<MovieCacheEntity>>
+
+    @Query("SELECT * FROM movie_cache WHERE streamId = :streamId LIMIT 1")
+    suspend fun getById(streamId: Int): MovieCacheEntity?
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(items: List<MovieCacheEntity>)

@@ -54,9 +54,6 @@ import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
-import androidx.media3.common.ForwardingPlayer
-import androidx.media3.common.Player
-import androidx.media3.session.MediaSession
 import com.iptv.app.R
 import kotlinx.coroutines.delay
 
@@ -192,65 +189,6 @@ const val SEEK_STEP_MS = 10_000L
 
 /** Deslizar a tela inteira percorre ~1,5x a escala de volume (ajuste fino). */
 private const val VOLUME_SENSITIVITY = 1.5f
-
-/**
- * MediaSession do player em tela cheia (#23). É por ela que chegam os
- * comandos que não passam pela janela do app: botões ⏭/⏮/⏯ do volante (a
- * central traduz o CANBUS em comandos de mídia), controles Bluetooth,
- * fones e o "Ok Google, pausar".
- *
- * No Ao Vivo, ⏭/⏮ trocam de canal ([onNext]/[onPrevious]) — o player do
- * Media3 sozinho tentaria pular para o próximo item da playlist, que num canal
- * ao vivo não existe. Em filme/série seguem o comportamento padrão.
- */
-@Composable
-fun rememberPlayerMediaSession(
-    player: Player,
-    isLive: Boolean,
-    onNext: () -> Unit,
-    onPrevious: () -> Unit
-) {
-    val context = LocalContext.current
-    val currentIsLive by rememberUpdatedState(isLive)
-    val currentNext by rememberUpdatedState(onNext)
-    val currentPrevious by rememberUpdatedState(onPrevious)
-    DisposableEffect(player) {
-        val forwarding = object : ForwardingPlayer(player) {
-            override fun getAvailableCommands(): Player.Commands =
-                super.getAvailableCommands().buildUpon()
-                    .add(Player.COMMAND_SEEK_TO_NEXT)
-                    .add(Player.COMMAND_SEEK_TO_PREVIOUS)
-                    .build()
-
-            override fun isCommandAvailable(command: Int): Boolean =
-                command == Player.COMMAND_SEEK_TO_NEXT ||
-                    command == Player.COMMAND_SEEK_TO_PREVIOUS ||
-                    super.isCommandAvailable(command)
-
-            override fun seekToNext() {
-                if (currentIsLive) currentNext() else super.seekToNext()
-            }
-
-            override fun seekToPrevious() {
-                if (currentIsLive) currentPrevious() else super.seekToPrevious()
-            }
-
-            override fun seekToNextMediaItem() {
-                if (currentIsLive) currentNext() else super.seekToNextMediaItem()
-            }
-
-            override fun seekToPreviousMediaItem() {
-                if (currentIsLive) currentPrevious() else super.seekToPreviousMediaItem()
-            }
-        }
-        val session = runCatching {
-            MediaSession.Builder(context, forwarding)
-                .setId("tartatv-player-${System.identityHashCode(player)}")
-                .build()
-        }.getOrNull()
-        onDispose { session?.release() }
-    }
-}
 
 /**
  * Celular: o player em tela cheia gira para paisagem (sensor, nos dois

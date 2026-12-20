@@ -82,7 +82,8 @@ class HomeViewModel @Inject constructor(
     private val currentProfile: CurrentProfile,
     private val xtream: com.iptv.app.data.api.XtreamRepository,
     private val movieQueue: com.iptv.app.ui.player.MovieQueue,
-    private val liveQueue: com.iptv.app.ui.player.LiveQueue
+    private val liveQueue: com.iptv.app.ui.player.LiveQueue,
+    private val guard: com.iptv.app.data.cache.ContentGuard
 ) : ViewModel() {
 
     /** Publica a fila de filmes (na ordem exata que o usuário vê) para o player
@@ -98,7 +99,8 @@ class HomeViewModel @Inject constructor(
 
     /** URL HLS para preview do canal ao vivo no painel lateral. */
     suspend fun previewUrl(channelId: Int): String? = runCatching {
-        xtream.liveStreamUrl(channelId, hls = false)
+        // Canal de lista M3U traz a própria URL.
+        liveDao.getById(channelId)?.streamUrl ?: xtream.liveStreamUrl(channelId, hls = false)
     }.getOrNull()
 
     private val _epgNow = MutableStateFlow<Map<String, EpgProgrammeEntity>>(emptyMap())
@@ -594,15 +596,24 @@ class HomeViewModel @Inject constructor(
      */
     suspend fun searchMoviesByName(query: String, limit: Int = 60): List<Movie> =
         if (query.trim().length < 2) emptyList()
-        else cache.searchMovies(query, limit).map { it.toDomain() }
+        else cache.searchMovies(query, limit)
+            .visible(ContentType.MOVIE) { it.categoryId }.map { it.toDomain() }
 
     suspend fun searchSeriesByName(query: String, limit: Int = 60): List<Series> =
         if (query.trim().length < 2) emptyList()
-        else cache.searchSeries(query, limit).map { it.toDomain() }
+        else cache.searchSeries(query, limit)
+            .visible(ContentType.SERIES) { it.categoryId }.map { it.toDomain() }
 
     suspend fun searchLiveByName(query: String, limit: Int = 60): List<LiveChannel> =
         if (query.trim().length < 2) emptyList()
-        else cache.searchLive(query, limit).map { it.toDomain() }
+        else cache.searchLive(query, limit)
+            .visible(ContentType.LIVE) { it.categoryId }.map { it.toDomain() }
+
+    /** Tira o que o controle parental ou o perfil infantil esconde. */
+    private suspend fun <T> List<T>.visible(type: ContentType, categoryId: (T) -> String?): List<T> {
+        val rules = guard.rules()
+        return filter { rules.isVisible(type, categoryId(it)) }
+    }
 
     fun refreshAll() {
         loadLiveCategories(forceRefresh = true)

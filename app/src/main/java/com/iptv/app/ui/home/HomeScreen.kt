@@ -84,6 +84,7 @@ import com.iptv.app.ui.series.SeriesSection
 import com.iptv.app.ui.settings.SettingsScreen
 import com.iptv.app.ui.update.UpdatePromptHost
 import com.iptv.app.ui.watchlist.WatchlistScreen
+import kotlinx.coroutines.launch
 
 private data class TabSpec(val label: Int, val key: String, val icon: ImageVector)
 
@@ -121,6 +122,9 @@ private val KIDS_HIDDEN = setOf("search", "settings", "watchlist")
 fun HomeScreen(
     onPlay: (PlayerArgs) -> Unit,
     onLogout: () -> Unit,
+    /** Aba, categoria ou busca pedida por voz ou deep link (#52). */
+    request: com.iptv.app.voice.HomeRequest? = null,
+    onRequestConsumed: () -> Unit = {},
     vm: HomeViewModel = hiltViewModel()
 ) {
     val kidsMode by vm.kidsMode.collectAsState()
@@ -207,6 +211,69 @@ fun HomeScreen(
     if (initialLoading) {
         CatalogLoadingScreen(bootstrapProgress)
         return
+    }
+
+    var liveRequestedCat by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(request) {
+        val r = request ?: return@LaunchedEffect
+        if (visibleTabs.any { it.key == r.tab }) {
+            openMovie = null
+            openChannel = null
+            openSeries = null
+            moviesLocalFilter = ""
+            r.query?.let {
+                searchQuery = it
+                searchFilter = com.iptv.app.ui.search.SearchFilter.ALL
+            }
+            r.categoryId?.let { id ->
+                when (r.tab) {
+                    "live" -> liveRequestedCat = id
+                    "movies" -> { moviesSelectedCat = id; vm.loadMovies(id) }
+                    "series" -> { seriesSelectedCat = id; vm.loadSeries(id) }
+                }
+            }
+            selectedKey = r.tab
+        }
+        onRequestConsumed()
+    }
+
+    // Mini-player: ⏭/⏮ do fone, do carro e da voz trocam de canal sem reabrir
+    // a tela cheia.
+    val skipScope = androidx.compose.runtime.rememberCoroutineScope()
+    androidx.compose.runtime.DisposableEffect(showMiniPlayer, playbackHolder) {
+        if (!showMiniPlayer || playbackHolder == null) return@DisposableEffect onDispose { }
+        val controls = object : com.iptv.app.ui.player.PlayerControls {
+            override fun skip(delta: Int): Boolean {
+                val list = playbackHolder.liveSiblings
+                val current = playbackHolder.args.value ?: return false
+                val index = list.indexOfFirst { it.streamId == current.streamId }
+                if (current.kind != com.iptv.app.ui.player.PlayerKind.LIVE || list.size < 2 || index < 0) return false
+                val next = list[(index + delta).mod(list.size)]
+                skipScope.launch {
+                    val url = vm.previewUrl(next.streamId) ?: return@launch
+                    val player = playbackHolder.player ?: return@launch
+                    playbackHolder.args.value = PlayerArgs(
+                        kind = com.iptv.app.ui.player.PlayerKind.LIVE,
+                        streamId = next.streamId,
+                        title = next.name,
+                        containerExtension = null
+                    )
+                    player.setMediaItem(
+                        androidx.media3.common.MediaItem.Builder()
+                            .setUri(url)
+                            .setMediaMetadata(
+                                androidx.media3.common.MediaMetadata.Builder().setTitle(next.name).build()
+                            )
+                            .build()
+                    )
+                    player.prepare()
+                    player.play()
+                }
+                return true
+            }
+        }
+        playbackHolder.controls = controls
+        onDispose { if (playbackHolder.controls === controls) playbackHolder.controls = null }
     }
 
     // Movies open the detail screen first; other kinds (live, episode) play immediately.
@@ -355,7 +422,9 @@ fun HomeScreen(
                     "live" -> LiveSection(
                         vm = vm,
                         parental = parental,
-                        onPlay = onPlay
+                        onPlay = onPlay,
+                        requestedCat = liveRequestedCat,
+                        onRequestedCatConsumed = { liveRequestedCat = null }
                     )
                     "movies" -> MoviesSection(
                         vm = vm,

@@ -53,6 +53,9 @@ import com.iptv.app.ui.common.SnackbarController
 import com.iptv.app.ui.player.ActivePlaybackHolder
 import com.iptv.app.ui.player.LocalPlaybackHolder
 import com.iptv.app.ui.theme.IptvTheme
+import com.iptv.app.voice.ExternalRequest
+import com.iptv.app.voice.HomeRequest
+import com.iptv.app.voice.VoiceHost
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.SharingStarted
@@ -79,12 +82,14 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var homeChannelPublisher: com.iptv.app.tv.HomeChannelPublisher
 
-    /** Deep link pendente (cards do canal da Android TV) a abrir no player. */
-    private val pendingDeepLink = mutableStateOf<PlayerArgs?>(null)
+    /** Pedido externo (deep link, busca do sistema, voz) ainda não atendido. */
+    private val pendingRequest = mutableStateOf<ExternalRequest?>(null)
+
+    /** Abre o microfone; nulo sem reconhecimento de voz ou sem login. */
+    var onVoiceKey: (() -> Unit)? = null
 
     private fun handleIntent(intent: Intent?) {
-        val data = intent?.data ?: return
-        PlayerArgs.fromDeepLink(data)?.let { pendingDeepLink.value = it }
+        ExternalRequest.from(intent)?.let { pendingRequest.value = it }
     }
 
     override fun onNewIntent(intent: Intent) {
@@ -127,6 +132,14 @@ class MainActivity : ComponentActivity() {
     @android.annotation.SuppressLint("RestrictedApi")
     override fun dispatchKeyEvent(event: android.view.KeyEvent): Boolean {
         if (dpadThrottle.shouldDrop(event)) return true
+        if (event.keyCode == android.view.KeyEvent.KEYCODE_SEARCH ||
+            event.keyCode == android.view.KeyEvent.KEYCODE_VOICE_ASSIST
+        ) {
+            onVoiceKey?.let { start ->
+                if (event.action == android.view.KeyEvent.ACTION_UP) start()
+                return true
+            }
+        }
         val mapped = com.iptv.app.ui.common.InputMapper.normalize(event)
         return super.dispatchKeyEvent(mapped)
     }
@@ -202,7 +215,9 @@ class MainActivity : ComponentActivity() {
         // O sistema limpa o flag automaticamente quando a Activity é
         // pausada/destruída.
         window.addFlags(android.view.WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
-        handleIntent(intent)
+        // Recriada pelo sistema: a navegação salva já tem o conteúdo aberto.
+        if (savedInstanceState == null) handleIntent(intent)
+        playbackHolder.onSearchRequest = { pendingRequest.value = ExternalRequest.Voice(it) }
         // Publica/atualiza o canal de recomendações na home da Android TV.
         lifecycleScope.launch { runCatching { homeChannelPublisher.publish() } }
         setContent {
@@ -224,8 +239,8 @@ class MainActivity : ComponentActivity() {
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             AppNav(
-                                deepLink = pendingDeepLink.value,
-                                onDeepLinkConsumed = { pendingDeepLink.value = null }
+                                request = pendingRequest.value,
+                                onRequestConsumed = { pendingRequest.value = null }
                             )
                             SnackbarHost(
                                 hostState = snackbarHostState,
@@ -285,8 +300,8 @@ class RootViewModel @Inject constructor(
 
 @Composable
 fun AppNav(
-    deepLink: PlayerArgs? = null,
-    onDeepLinkConsumed: () -> Unit = {},
+    request: ExternalRequest? = null,
+    onRequestConsumed: () -> Unit = {},
     vm: RootViewModel = androidx.hilt.navigation.compose.hiltViewModel()
 ) {
     val state by vm.state.collectAsState()
@@ -310,16 +325,22 @@ fun AppNav(
             return@TvScreenAdapter
         }
         val nav = rememberNavController()
-        // Deep link dos cards da Android TV: navega pro player assim que o
-        // usuário está logado (senão ignora — não dá pra tocar sem credenciais).
-        androidx.compose.runtime.LaunchedEffect(deepLink, state.loggedIn) {
-            if (deepLink != null && state.loggedIn) {
-                nav.navigate(PlayerArgs.toRoute(deepLink))
-                onDeepLinkConsumed()
+        var homeRequest by remember { mutableStateOf<HomeRequest?>(null) }
+        // Deep links, busca do sistema e voz só valem com o usuário logado.
+        VoiceHost(
+            request = request,
+            onRequestConsumed = onRequestConsumed,
+            loggedIn = state.loggedIn,
+            navigateToPlayer = { args ->
+                nav.navigate(PlayerArgs.toRoute(args)) { popUpTo("home") }
+            },
+            navigateToHome = {
+                homeRequest = it
+                nav.popBackStack("home", inclusive = false)
             }
-        }
+        ) {
         Box(modifier = Modifier.fillMaxSize()) {
-            AppNavRoutes(state, nav)
+            AppNavRoutes(state, nav, homeRequest, onHomeRequestConsumed = { homeRequest = null })
             // Relógio de hora em hora na raiz: aparece em qualquer tela,
             // inclusive por cima do player (antes só existia dentro da Home).
             if (state.loggedIn) {
@@ -337,12 +358,18 @@ fun AppNav(
                 )
             }
         }
+        }
     }
     }
 }
 
 @Composable
-private fun AppNavRoutes(state: RootState, nav: androidx.navigation.NavHostController) {
+private fun AppNavRoutes(
+    state: RootState,
+    nav: androidx.navigation.NavHostController,
+    homeRequest: HomeRequest?,
+    onHomeRequestConsumed: () -> Unit
+) {
     val start = when {
         !state.termsAccepted -> "onboarding"
         state.loggedIn -> "home"
@@ -368,6 +395,8 @@ private fun AppNavRoutes(state: RootState, nav: androidx.navigation.NavHostContr
         }
         composable("home") {
             Box(safe) { HomeScreen(
+                request = homeRequest,
+                onRequestConsumed = onHomeRequestConsumed,
                 onPlay = { args -> nav.navigate(PlayerArgs.toRoute(args)) },
                 onLogout = {
                     nav.navigate("login") {

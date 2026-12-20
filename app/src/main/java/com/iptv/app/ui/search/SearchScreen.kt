@@ -68,6 +68,7 @@ import androidx.compose.material3.Text
 import com.iptv.app.data.cache.CatalogCacheRepository
 import com.iptv.app.data.cache.toDomain
 import com.iptv.app.data.prefs.SettingsStore
+import com.iptv.app.domain.model.ContentType
 import com.iptv.app.domain.model.LiveChannel
 import com.iptv.app.domain.model.Movie
 import com.iptv.app.domain.model.Series
@@ -107,7 +108,8 @@ enum class SearchFilter { ALL, LIVE, MOVIE, SERIES }
 @HiltViewModel
 class SearchViewModel @Inject constructor(
     private val cache: CatalogCacheRepository,
-    private val settings: SettingsStore
+    private val settings: SettingsStore,
+    private val guard: com.iptv.app.data.cache.ContentGuard
 ) : ViewModel() {
 
     private val _state = MutableStateFlow(SearchUiState())
@@ -161,14 +163,16 @@ class SearchViewModel @Inject constructor(
         }
         queryJob = viewModelScope.launch {
             delay(200)
+            // Adulto trancado (e o que o perfil infantil não libera) não aparece.
+            val rules = guard.rules()
             val channels = if (filter == SearchFilter.ALL || filter == SearchFilter.LIVE)
-                cache.searchLive(q).map { it.toDomain() }
+                cache.searchLive(q).filter { rules.isVisible(ContentType.LIVE, it.categoryId) }.map { it.toDomain() }
             else emptyList()
             val movies = if (filter == SearchFilter.ALL || filter == SearchFilter.MOVIE)
-                cache.searchMovies(q).map { it.toDomain() }
+                cache.searchMovies(q).filter { rules.isVisible(ContentType.MOVIE, it.categoryId) }.map { it.toDomain() }
             else emptyList()
             val series = if (filter == SearchFilter.ALL || filter == SearchFilter.SERIES)
-                cache.searchSeries(q).map { it.toDomain() }
+                cache.searchSeries(q).filter { rules.isVisible(ContentType.SERIES, it.categoryId) }.map { it.toDomain() }
             else emptyList()
             val results = SearchResults(channels, movies, series)
             _state.value = _state.value.copy(results = results)
@@ -232,6 +236,7 @@ fun SearchScreen(
                 },
                 modifier = Modifier.weight(1f)
             )
+            com.iptv.app.voice.VoiceButton(compact = true)
             FilterChip(stringResource(R.string.filter_all), filter == SearchFilter.ALL) { onFilterChange(SearchFilter.ALL) }
             FilterChip(stringResource(R.string.filter_channels), filter == SearchFilter.LIVE) { onFilterChange(SearchFilter.LIVE) }
             FilterChip(stringResource(R.string.filter_movies), filter == SearchFilter.MOVIE) { onFilterChange(SearchFilter.MOVIE) }

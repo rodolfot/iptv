@@ -31,6 +31,17 @@ class ActivePlaybackHolder {
     /** True when the user backed out of PlayerScreen but kept playback alive. */
     var minimized = mutableStateOf(false)
 
+    /** Tela que controla o player agora (tela cheia ou mini-player). */
+    var controls: PlayerControls? = null
+
+    /** Canais do zapping atual — o mini-player troca de canal por aqui. */
+    var liveSiblings: List<LiveNav> = emptyList()
+
+    /** "Tocar X" vindo do assistente do sistema pela MediaSession. */
+    var onSearchRequest: (String) -> Unit = {}
+
+    private var session: androidx.media3.session.MediaSession? = null
+
     /** Modo de decoder usado para construir o player atual. Se mudar nas
      *  Configurações, o próximo cold start recria o player com a nova fábrica. */
     var decoderSignature: String? = null
@@ -48,6 +59,7 @@ class ActivePlaybackHolder {
         created.addListener(PlaybackDiagListener)
         player = created
         decoderSignature = signature
+        session = buildPlayerSession(context, created, { controls }, { onSearchRequest(it) })
         return created
     }
 
@@ -57,6 +69,9 @@ class ActivePlaybackHolder {
         screenAwake?.release()
         screenAwake = null
         AudioOutputOverride.forcePcm = false
+        session?.release()
+        session = null
+        liveSiblings = emptyList()
         player?.release()
         player = null
         decoderSignature = null

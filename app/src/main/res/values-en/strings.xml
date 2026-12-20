@@ -480,4 +480,12 @@
     <string name="settings_ui_scale_hint">Makes text, buttons and cards bigger or smaller. Automatic already enlarges it on car head units.</string>
     <string name="premium_benefit_uiscale">Adjustable interface size (free: automatic or 85%)</string>
     <string name="settings_ui_scale_locked">%1$s 🔒 Premium</string>
+    <string name="voice_button">Voice command</string>
+    <string name="voice_prompt">Say it in Portuguese: próximo canal, canal 5, abrir Globo…</string>
+    <string name="voice_choose_title">Which one?</string>
+    <string name="voice_not_found">Couldn’t find “%1$s”</string>
+    <string name="voice_nothing_playing">Nothing to control right now</string>
+    <string name="voice_unavailable">Voice recognition isn’t available on this device</string>
+    <string name="voice_blocked">This content is blocked in this profile</string>
+    <string name="premium_benefit_voice">Voice commands (in Portuguese)</string>
 </resources>

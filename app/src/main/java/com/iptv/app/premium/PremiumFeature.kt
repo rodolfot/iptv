@@ -28,6 +28,8 @@ enum class PremiumFeature(
     WEB_PLAYER("web", R.string.premium_benefit_web, true),
     /** Tamanho da interface de 85% a 150% (gratuito: automático ou 85%). */
     UI_SCALE("uiscale", R.string.premium_benefit_uiscale, true, inAllPlans = true),
+    /** Comando de voz (#52). */
+    VOICE("voice", R.string.premium_benefit_voice, true, inAllPlans = true),
     CATCHUP("catchup", R.string.premium_benefit_catchup, false),
     SUBTITLES("subtitles", R.string.premium_benefit_subtitles, false),
     MULTIVIEW("multiview", R.string.premium_benefit_multiview, false),

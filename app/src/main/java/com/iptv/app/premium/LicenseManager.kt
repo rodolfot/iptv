@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
@@ -98,12 +100,17 @@ class LicenseManager @Inject constructor(
 
     @Volatile
     private var loaded = false
+    private val loadLock = Mutex()
 
     /** Carrega e revalida a licença salva. Idempotente; chamado no boot. */
     suspend fun load() = withContext(Dispatchers.IO) {
-        if (loaded) return@withContext
-        loaded = true
-        _state.value = evaluate()
+        // Quem chega durante a carga espera por ela: senão leria "gratuito"
+        // num aparelho Premium.
+        loadLock.withLock {
+            if (loaded) return@withLock
+            _state.value = evaluate()
+            loaded = true
+        }
     }
 
     fun isPremium(): Boolean = _state.value.premium
