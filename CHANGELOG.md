@@ -9,6 +9,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 ### Added
 
 - **Sincronização entre aparelhos (Premium, #48)**: Configurações → Sincronização conecta o aparelho à conta do site por QR code (confirmado no celular) ou com e-mail e senha. Favoritos, "Quero ver" e o progresso de filmes, episódios e séries ficam iguais em todos os aparelhos com Premium, em até um minuto; sem internet, as mudanças esperam e vão depois. Os perfis se combinam pela mesma lista e o mesmo nome. Cada aparelho precisa da própria chave Premium. Vale a alteração mais recente, mesmo em aparelho com o relógio errado. Na conta do site: aparelhos conectados, apagar os dados sincronizados e excluir a conta.
+- **Modo leve para aparelhos fracos (#54)**: Configurações → Modo leve (Automático, Ligado, Desligado). No automático liga sozinho em aparelhos com pouca memória (menos de 2,5 GB ou marcados pelo Android como de pouca memória). Ligado: imagens mais leves e cache menor, sem texto rolando nos cartões, sem animação no menu lateral, OK no canal abre direto em tela cheia (sem a prévia, que abria um segundo player) e buffer do player menor. A troca vale na hora.
+- **Aparências (#55)**: Configurações → Aparência, com miniatura de cada uma e troca na hora: **Nova** (padrão), **Clássica** (as cores e a marca de antes da 4.0.8) e, no Premium, **Alto contraste** e **Escuro neutro**. A marca, a abertura e o carregamento seguem a aparência; o ícone na tela inicial do aparelho não muda. Se o Premium acabar, volta para a Nova sem perder a escolha.
 
 ## [4.0.9] — 2026-12-21
 

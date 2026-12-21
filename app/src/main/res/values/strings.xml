@@ -542,4 +542,12 @@
     <string name="settings_lite_status_off">Desligado agora.</string>
     <string name="settings_lite_low_end">(Este aparelho tem pouca memória.)</string>
     <string name="settings_lite_hint">Para TV box e centrais fracas: imagens mais leves, menos vídeo guardado na memória, sem prévia de canal (OK abre direto), sem texto rolando e menus laterais sem animação.</string>
+    <string name="premium_benefit_themes">Aparências extras da interface (Alto contraste e Escuro neutro)</string>
+    <string name="theme_title">Aparência</string>
+    <string name="theme_new">Nova</string>
+    <string name="theme_classic">Clássica</string>
+    <string name="theme_high_contrast">Alto contraste</string>
+    <string name="theme_neutral">Escuro neutro</string>
+    <string name="theme_hint">Muda na hora as cores e a marca dentro do app. O ícone na tela inicial do aparelho continua o mesmo.</string>
+    <string name="theme_fallback">A aparência %1$s é do Premium e voltou para a Nova. Ative o Premium para usá-la de novo.</string>
 </resources>

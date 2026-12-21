@@ -686,6 +686,10 @@ fun SettingsScreen(
             }
         }
 
+        SettingsSection(title = stringResource(R.string.theme_title)) {
+            AppearanceSettingsContent()
+        }
+
         SettingsSection(title = stringResource(R.string.settings_lite_title)) {
             // Modo leve (#54): automático em aparelho fraco, ou forçado.
             val ctx = LocalContext.current
@@ -1149,6 +1153,7 @@ private val SETTINGS_SECTIONS = listOf(
     R.string.settings_server,
     R.string.settings_parental_title,
     R.string.settings_display,
+    R.string.theme_title,
     R.string.settings_player_advanced,
     R.string.settings_lite_title,
     R.string.settings_catalog,

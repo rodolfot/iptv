@@ -540,4 +540,12 @@
     <string name="settings_lite_status_off">Disattivata ora.</string>
     <string name="settings_lite_low_end">(Questo dispositivo ha poca memoria.)</string>
     <string name="settings_lite_hint">Per TV box e autoradio poco potenti: immagini più leggere, meno video in memoria, nessuna anteprima del canale (OK apre subito), nessun testo scorrevole e menu laterali senza animazione.</string>
+    <string name="premium_benefit_themes">Aspetti extra dell\'interfaccia (Alto contrasto e Scuro neutro)</string>
+    <string name="theme_title">Aspetto</string>
+    <string name="theme_new">Nuovo</string>
+    <string name="theme_classic">Classico</string>
+    <string name="theme_high_contrast">Alto contrasto</string>
+    <string name="theme_neutral">Scuro neutro</string>
+    <string name="theme_hint">Cambia subito i colori e il logo nell\'app. L\'icona nella schermata iniziale del dispositivo resta la stessa.</string>
+    <string name="theme_fallback">L\'aspetto %1$s è Premium ed è tornato al Nuovo. Attiva Premium per usarlo di nuovo.</string>
 </resources>

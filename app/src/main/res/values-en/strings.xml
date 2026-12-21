@@ -540,4 +540,12 @@
     <string name="settings_lite_status_off">Off now.</string>
     <string name="settings_lite_low_end">(This device has little memory.)</string>
     <string name="settings_lite_hint">For weak TV boxes and head units: lighter images, less video kept in memory, no channel preview (OK opens directly), no scrolling text and side menus without animation.</string>
+    <string name="premium_benefit_themes">Extra interface looks (High contrast and Neutral dark)</string>
+    <string name="theme_title">Appearance</string>
+    <string name="theme_new">New</string>
+    <string name="theme_classic">Classic</string>
+    <string name="theme_high_contrast">High contrast</string>
+    <string name="theme_neutral">Neutral dark</string>
+    <string name="theme_hint">Changes the colors and logo inside the app right away. The app icon on the device home screen stays the same.</string>
+    <string name="theme_fallback">The %1$s look is Premium, so the New look is in use. Activate Premium to use it again.</string>
 </resources>

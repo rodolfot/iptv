@@ -152,7 +152,7 @@ fun LoginScreen(
             ) {
                 com.iptv.app.ui.common.AnimatedTartaLogo(size = 64.dp)
                 Text(
-                    com.iptv.app.ui.common.Brand.WORDMARK,
+                    com.iptv.app.ui.common.brandWordmark(),
                     style = MaterialTheme.typography.headlineMedium
                 )
             }

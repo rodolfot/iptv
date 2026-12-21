@@ -86,6 +86,7 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
     override fun onCreate() {
         super.onCreate()
         com.iptv.app.ui.common.LiteMode.init(this)
+        com.iptv.app.ui.theme.ThemeStore.init(this)
         // Só no debug: acusa no logcat leitura de disco/rede na thread da tela,
         // a causa de "o app não está respondendo" em aparelho fraco (#54).
         if (BuildConfig.DEBUG) {

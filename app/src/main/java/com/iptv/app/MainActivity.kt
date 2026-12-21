@@ -81,6 +81,7 @@ class MainActivity : ComponentActivity() {
     val playbackHolder = ActivePlaybackHolder()
 
     @Inject lateinit var homeChannelPublisher: com.iptv.app.tv.HomeChannelPublisher
+    @Inject lateinit var licenseManager: com.iptv.app.premium.LicenseManager
 
     /** Pedido externo (deep link, busca do sistema, voz) ainda não atendido. */
     private val pendingRequest = mutableStateOf<ExternalRequest?>(null)
@@ -221,7 +222,13 @@ class MainActivity : ComponentActivity() {
         // Publica/atualiza o canal de recomendações na home da Android TV.
         lifecycleScope.launch { runCatching { homeChannelPublisher.publish() } }
         setContent {
-            IptvTheme {
+            // Aparência (#55): a escolhida vale desde o primeiro quadro; as do
+            // Premium só caem para a Nova depois que a licença carregou e não
+            // tem o benefício (antes disso o estado ainda é "gratuito").
+            val chosenTheme by com.iptv.app.ui.theme.ThemeStore.theme.collectAsState()
+            val license by licenseManager.state.collectAsState()
+            val themeAllowed = license.deviceId.isEmpty() || license.has(com.iptv.app.premium.PremiumFeature.THEMES)
+            IptvTheme(com.iptv.app.ui.theme.ThemeStore.effective(chosenTheme, themeAllowed)) {
                 Surface(
                     // Mesma cor das telas: a margem de overscan da TV fica
                     // invisível em vez de virar uma moldura.

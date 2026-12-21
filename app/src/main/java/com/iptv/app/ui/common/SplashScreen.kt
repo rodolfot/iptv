@@ -7,7 +7,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.remember
+import com.iptv.app.ui.theme.LocalAppPalette
 
 /**
  * Splash com a marca (#53) se desenhando. Mostrado enquanto o RootViewModel ainda não emitiu o primeiro
@@ -26,7 +27,9 @@ fun SplashScreen() {
     }
 }
 
-/** Fundo índigo com um leve halo no centro. */
-val BrandBackground: Brush = Brush.radialGradient(
-    listOf(Color(0xFF2A2050), Color(0xFF130E26))
-)
+/** Fundo da aparência em uso (#55) com um leve halo no centro. */
+val BrandBackground: Brush
+    @Composable get() {
+        val c = LocalAppPalette.current
+        return remember(c) { Brush.radialGradient(listOf(c.backgroundGlow, c.background)) }
+    }

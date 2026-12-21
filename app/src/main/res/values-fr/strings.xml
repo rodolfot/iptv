@@ -540,4 +540,12 @@
     <string name="settings_lite_status_off">Désactivé maintenant.</string>
     <string name="settings_lite_low_end">(Cet appareil a peu de mémoire.)</string>
     <string name="settings_lite_hint">Pour les box TV et autoradios peu puissants : images plus légères, moins de vidéo en mémoire, pas d\'aperçu de chaîne (OK ouvre directement), pas de texte défilant et menus latéraux sans animation.</string>
+    <string name="premium_benefit_themes">Apparences supplémentaires (Contraste élevé et Sombre neutre)</string>
+    <string name="theme_title">Apparence</string>
+    <string name="theme_new">Nouvelle</string>
+    <string name="theme_classic">Classique</string>
+    <string name="theme_high_contrast">Contraste élevé</string>
+    <string name="theme_neutral">Sombre neutre</string>
+    <string name="theme_hint">Change immédiatement les couleurs et le logo dans l\'app. L\'icône sur l\'écran d\'accueil de l\'appareil reste la même.</string>
+    <string name="theme_fallback">L\'apparence %1$s est Premium ; la Nouvelle est utilisée. Activez Premium pour la retrouver.</string>
 </resources>

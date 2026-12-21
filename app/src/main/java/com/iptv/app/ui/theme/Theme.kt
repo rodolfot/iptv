@@ -6,7 +6,8 @@ import androidx.compose.material3.Shapes as M3Shapes
 import androidx.compose.material3.Typography as M3Typography
 import androidx.compose.material3.darkColorScheme as m3DarkColorScheme
 import androidx.compose.runtime.Composable
-import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.remember
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -17,33 +18,25 @@ import androidx.tv.material3.Shapes
 import androidx.tv.material3.Typography
 import androidx.tv.material3.darkColorScheme
 
-private val Background = Color(0xFF130E26) // índigo da identidade (#53)
-private val Surface = Color(0xFF1C1634)
-private val SurfaceVariant = Color(0xFF292146)
-private val Primary = Color(0xFFFFC42E)
-private val OnPrimary = Color(0xFF1D1638)
-private val TextPrimary = Color(0xFFF2F4F8)
-private val TextSecondary = Color(0xFFA9A3C2)
-private val Accent = Color(0xFFB9A8FF)
-
+/** Esquema da TV para a aparência (#55). */
 @OptIn(ExperimentalTvMaterial3Api::class)
-private val IptvColors = darkColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    primaryContainer = Color(0xFF4A3D82),
-    onPrimaryContainer = TextPrimary,
-    secondary = Accent,
-    onSecondary = Color(0xFF1D1638),
-    secondaryContainer = Color(0xFF3A3062),
-    onSecondaryContainer = TextPrimary,
-    background = Background,
-    onBackground = TextPrimary,
-    surface = Surface,
-    onSurface = TextPrimary,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = TextSecondary,
-    border = Color(0x33FFFFFF),
-    borderVariant = Color(0x22FFFFFF)
+private fun tvColors(c: AppPalette) = darkColorScheme(
+    primary = c.primary,
+    onPrimary = c.onPrimary,
+    primaryContainer = c.primaryContainer,
+    onPrimaryContainer = c.text,
+    secondary = c.secondary,
+    onSecondary = c.onSecondary,
+    secondaryContainer = c.secondaryContainer,
+    onSecondaryContainer = c.text,
+    background = c.background,
+    onBackground = c.text,
+    surface = c.surface,
+    onSurface = c.text,
+    surfaceVariant = c.surfaceVariant,
+    onSurfaceVariant = c.textSecondary,
+    border = c.border,
+    borderVariant = c.borderVariant
 )
 
 @OptIn(ExperimentalTvMaterial3Api::class)
@@ -85,29 +78,29 @@ private val IptvShapes = Shapes(
 // AlertDialog…) renders against the same dark palette. Without this they fall
 // back to the default light theme and show up as near-white pills on top of
 // our dark surfaces.
-private val IptvColorsM3 = m3DarkColorScheme(
-    primary = Primary,
-    onPrimary = OnPrimary,
-    primaryContainer = Color(0xFF4A3D82),
-    onPrimaryContainer = TextPrimary,
-    secondary = Accent,
-    onSecondary = Color(0xFF1D1638),
-    secondaryContainer = Color(0xFF3A3062),
-    onSecondaryContainer = TextPrimary,
-    background = Background,
-    onBackground = TextPrimary,
-    surface = Surface,
-    onSurface = TextPrimary,
-    surfaceVariant = SurfaceVariant,
-    onSurfaceVariant = TextSecondary,
+private fun m3Colors(c: AppPalette) = m3DarkColorScheme(
+    primary = c.primary,
+    onPrimary = c.onPrimary,
+    primaryContainer = c.primaryContainer,
+    onPrimaryContainer = c.text,
+    secondary = c.secondary,
+    onSecondary = c.onSecondary,
+    secondaryContainer = c.secondaryContainer,
+    onSecondaryContainer = c.text,
+    background = c.background,
+    onBackground = c.text,
+    surface = c.surface,
+    onSurface = c.text,
+    surfaceVariant = c.surfaceVariant,
+    onSurfaceVariant = c.textSecondary,
     // Fundo de diálogos, menus e barras do material3 (o padrão é cinza).
-    surfaceContainerLowest = Background,
-    surfaceContainerLow = Surface,
-    surfaceContainer = Surface,
-    surfaceContainerHigh = Color(0xFF221A3E),
-    surfaceContainerHighest = SurfaceVariant,
-    outline = Color(0x55FFFFFF),
-    outlineVariant = Color(0x22FFFFFF)
+    surfaceContainerLowest = c.background,
+    surfaceContainerLow = c.surface,
+    surfaceContainer = c.surface,
+    surfaceContainerHigh = c.surfaceHigh,
+    surfaceContainerHighest = c.surfaceVariant,
+    outline = c.border.copy(alpha = (c.border.alpha + 0.13f).coerceAtMost(1f)),
+    outlineVariant = c.borderVariant
 )
 
 private val IptvTypographyM3 = M3Typography(
@@ -139,20 +132,25 @@ private val IptvShapesM3 = M3Shapes(
 
 @OptIn(ExperimentalTvMaterial3Api::class)
 @Composable
-fun IptvTheme(content: @Composable () -> Unit) {
+fun IptvTheme(theme: AppThemeId = AppThemeId.NEW, content: @Composable () -> Unit) {
+    val palette = AppPalettes.of(theme)
+    val tv = remember(theme) { tvColors(palette) }
+    val m3 = remember(theme) { m3Colors(palette) }
     // Wrap with both Material3 themes so screens can mix tv.material3 and
     // material3 components without one of them flipping to the default light
     // palette mid-screen.
-    M3MaterialTheme(
-        colorScheme = IptvColorsM3,
-        typography = IptvTypographyM3,
-        shapes = IptvShapesM3
-    ) {
-        MaterialTheme(
-            colorScheme = IptvColors,
-            typography = IptvTypography,
-            shapes = IptvShapes,
-            content = content
-        )
+    CompositionLocalProvider(LocalAppTheme provides theme, LocalAppPalette provides palette) {
+        M3MaterialTheme(
+            colorScheme = m3,
+            typography = IptvTypographyM3,
+            shapes = IptvShapesM3
+        ) {
+            MaterialTheme(
+                colorScheme = tv,
+                typography = IptvTypography,
+                shapes = IptvShapes,
+                content = content
+            )
+        }
     }
 }
