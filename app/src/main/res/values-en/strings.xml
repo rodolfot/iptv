@@ -531,4 +531,13 @@
     <string name="sync_error_premium">This device\'s Premium key does not include sync.</string>
     <string name="sync_error_disconnected">This device was disconnected from the account. Connect again.</string>
     <string name="sync_error_server">The server did not respond. It retries on its own.</string>
+    <string name="settings_lite_title">Lite mode</string>
+    <string name="settings_lite_label">Lite mode</string>
+    <string name="settings_lite_auto">Automatic</string>
+    <string name="settings_lite_on">Always on</string>
+    <string name="settings_lite_off">Off</string>
+    <string name="settings_lite_status_on">On now.</string>
+    <string name="settings_lite_status_off">Off now.</string>
+    <string name="settings_lite_low_end">(This device has little memory.)</string>
+    <string name="settings_lite_hint">For weak TV boxes and head units: lighter images, less video kept in memory, no channel preview (OK opens directly), no scrolling text and side menus without animation.</string>
 </resources>

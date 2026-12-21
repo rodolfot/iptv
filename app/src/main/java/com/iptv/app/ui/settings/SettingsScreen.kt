@@ -686,6 +686,42 @@ fun SettingsScreen(
             }
         }
 
+        SettingsSection(title = stringResource(R.string.settings_lite_title)) {
+            // Modo leve (#54): automático em aparelho fraco, ou forçado.
+            val ctx = LocalContext.current
+            val liteSetting by com.iptv.app.ui.common.LiteMode.setting.collectAsState()
+            val liteOn = com.iptv.app.ui.common.rememberLiteMode()
+            val liteOptions = listOf(
+                ComboOption(com.iptv.app.ui.common.LiteSetting.AUTO, stringResource(R.string.settings_lite_auto)),
+                ComboOption(com.iptv.app.ui.common.LiteSetting.ON, stringResource(R.string.settings_lite_on)),
+                ComboOption(com.iptv.app.ui.common.LiteSetting.OFF, stringResource(R.string.settings_lite_off))
+            )
+            ComboColumn(label = stringResource(R.string.settings_lite_label)) {
+                ComboBox(
+                    selected = liteOptions.first { it.id == liteSetting },
+                    options = liteOptions,
+                    onSelect = {
+                        com.iptv.app.ui.common.LiteMode.set(ctx, it.id)
+                        // Carregador de imagens novo com o tamanho de cache do modo escolhido.
+                        (ctx.applicationContext as? coil.ImageLoaderFactory)?.let { f -> coil.Coil.setImageLoader(f.newImageLoader()) }
+                    },
+                    modifier = SettingsField
+                )
+            }
+            Text(
+                stringResource(
+                    if (liteOn) R.string.settings_lite_status_on else R.string.settings_lite_status_off
+                ) + if (com.iptv.app.ui.common.LiteMode.lowEndDevice) " " + stringResource(R.string.settings_lite_low_end) else "",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Text(
+                stringResource(R.string.settings_lite_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+
         SettingsSection(title = stringResource(R.string.settings_session)) {
             TouchableButton(compact = true, onClick = {
                 vm.logout()
@@ -1114,6 +1150,7 @@ private val SETTINGS_SECTIONS = listOf(
     R.string.settings_parental_title,
     R.string.settings_display,
     R.string.settings_player_advanced,
+    R.string.settings_lite_title,
     R.string.settings_catalog,
     R.string.settings_epg,
     R.string.premium_title,

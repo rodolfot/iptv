@@ -119,6 +119,7 @@ fun FavoritesScreen(
     // Canal confirmado com OK na TV — toca no miniplayer de prévia, como na
     // grade do Ao Vivo (#24). OK de novo no mesmo canal abre em tela cheia.
     var previewChannel by remember { mutableStateOf<FavoriteEntity?>(null) }
+    val lite = com.iptv.app.ui.common.rememberLiteMode()
     val isPhone = dim.formFactor == FormFactor.Phone
     val playLive: (FavoriteEntity) -> Unit = { f ->
         // Zapping no player percorre só os favoritos, na ordem da tela.
@@ -130,7 +131,7 @@ fun FavoritesScreen(
     val openItem: (FavoriteEntity) -> Unit = { f ->
         when (f.type) {
             ContentType.LIVE -> when {
-                isPhone -> playLive(f)
+                isPhone || lite -> playLive(f) // modo leve (#54): sem prévia
                 previewChannel?.itemId == f.itemId -> {
                     // Solta a conexão da prévia antes do player (contas
                     // Xtream com limite de 1 conexão).

@@ -140,15 +140,23 @@ private val streamingHttpClient: OkHttpClient by lazy {
  * antes de começar e deixam o buffer crescer até ~130 MB de heap — em TVs com
  * pouca RAM isso pesava no GC e deixava o app lento com o tempo.
  */
-private fun mainLoadControl(): LoadControl = DefaultLoadControl.Builder()
-    .setBufferDurationsMs(
-        /* minBufferMs = */ 15_000,
-        /* maxBufferMs = */ 50_000,
-        /* bufferForPlaybackMs = */ 1_000,
-        /* bufferForPlaybackAfterRebufferMs = */ 2_500
-    )
-    .setTargetBufferBytes(32 * 1024 * 1024)
-    .build()
+private fun mainLoadControl(): LoadControl = if (com.iptv.app.ui.common.LiteMode.active()) {
+    // Modo leve (#54): metade da memória de vídeo — menos coleta de lixo em TV box de 1–2 GB.
+    DefaultLoadControl.Builder()
+        .setBufferDurationsMs(10_000, 30_000, 1_000, 2_500)
+        .setTargetBufferBytes(16 * 1024 * 1024)
+        .build()
+} else {
+    DefaultLoadControl.Builder()
+        .setBufferDurationsMs(
+            /* minBufferMs = */ 15_000,
+            /* maxBufferMs = */ 50_000,
+            /* bufferForPlaybackMs = */ 1_000,
+            /* bufferForPlaybackAfterRebufferMs = */ 2_500
+        )
+        .setTargetBufferBytes(32 * 1024 * 1024)
+        .build()
+}
 
 /** Prévias (painel/PIP) só precisam de alguns segundos de buffer. */
 private fun previewLoadControl(): LoadControl = DefaultLoadControl.Builder()

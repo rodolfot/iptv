@@ -1,7 +1,6 @@
 package com.iptv.app.ui.live
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -56,6 +55,7 @@ import com.iptv.app.data.prefs.LiveViewMode
 import com.iptv.app.domain.model.Category
 import com.iptv.app.domain.model.LiveChannel
 import com.iptv.app.ui.common.LocalSnackbar
+import com.iptv.app.ui.common.focusMarquee
 import com.iptv.app.ui.common.focusMemoryItem
 import com.iptv.app.ui.common.restoreFocusFrom
 import com.iptv.app.ui.home.HomeViewModel
@@ -166,6 +166,7 @@ private fun LiveGridLayout(
     // Canal confirmado com OK — só ele toca no PIP. Passar o foco por cima
     // dos outros tiles não muda isso (ver onClick do ChannelTile).
     var previewChannel by remember(selectedCategoryId) { mutableStateOf<LiveChannel?>(null) }
+    val lite = com.iptv.app.ui.common.rememberLiteMode()
     val firstChannelFocus = remember { FocusRequester() }
     val drawerSelectedRequester = remember { FocusRequester() }
     // Sem key: a busca persiste ao voltar de um canal e ao trocar de categoria.
@@ -272,6 +273,8 @@ private fun LiveGridLayout(
                                 previewChannel = null
                                 onPlay(ch)
                             }
+                            // Modo leve (#54): sem segundo player de prévia, abre direto.
+                            lite -> onPlay(ch)
                             else -> previewChannel = ch
                         }
                     },
@@ -709,8 +712,7 @@ internal fun ChannelTile(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                    else Modifier
+                    modifier = Modifier.focusMarquee(focused)
                 )
             }
         }

@@ -533,4 +533,13 @@
     <string name="sync_error_premium">A chave Premium deste aparelho não inclui a sincronização.</string>
     <string name="sync_error_disconnected">Este aparelho foi desconectado da conta. Conecte de novo.</string>
     <string name="sync_error_server">O servidor não respondeu. Tenta de novo sozinho.</string>
+    <string name="settings_lite_title">Modo leve</string>
+    <string name="settings_lite_label">Modo leve</string>
+    <string name="settings_lite_auto">Automático</string>
+    <string name="settings_lite_on">Sempre ligado</string>
+    <string name="settings_lite_off">Desligado</string>
+    <string name="settings_lite_status_on">Ligado agora.</string>
+    <string name="settings_lite_status_off">Desligado agora.</string>
+    <string name="settings_lite_low_end">(Este aparelho tem pouca memória.)</string>
+    <string name="settings_lite_hint">Para TV box e centrais fracas: imagens mais leves, menos vídeo guardado na memória, sem prévia de canal (OK abre direto), sem texto rolando e menus laterais sem animação.</string>
 </resources>

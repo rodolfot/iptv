@@ -531,4 +531,13 @@
     <string name="sync_error_premium">La clave Premium de este dispositivo no incluye la sincronización.</string>
     <string name="sync_error_disconnected">Este dispositivo se desconectó de la cuenta. Conéctalo de nuevo.</string>
     <string name="sync_error_server">El servidor no respondió. Reintenta solo.</string>
+    <string name="settings_lite_title">Modo ligero</string>
+    <string name="settings_lite_label">Modo ligero</string>
+    <string name="settings_lite_auto">Automático</string>
+    <string name="settings_lite_on">Siempre activado</string>
+    <string name="settings_lite_off">Desactivado</string>
+    <string name="settings_lite_status_on">Activado ahora.</string>
+    <string name="settings_lite_status_off">Desactivado ahora.</string>
+    <string name="settings_lite_low_end">(Este dispositivo tiene poca memoria.)</string>
+    <string name="settings_lite_hint">Para TV box y radios de coche débiles: imágenes más ligeras, menos vídeo en memoria, sin vista previa de canal (OK abre directo), sin texto en movimiento y menús laterales sin animación.</string>
 </resources>

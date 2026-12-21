@@ -59,8 +59,8 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
      *    para não baixar a mesma imagem a cada volta da lista.
      */
     override fun newImageLoader(): coil.ImageLoader {
-        val lowRam = (getSystemService(ACTIVITY_SERVICE) as? android.app.ActivityManager)
-            ?.isLowRamDevice == true
+        // Modo leve (#54): aparelho fraco ou ligado à mão em Configurações.
+        val lowRam = com.iptv.app.ui.common.LiteMode.active()
         @OptIn(kotlinx.coroutines.ExperimentalCoroutinesApi::class)
         val io = Dispatchers.IO.limitedParallelism(4)
         return coil.ImageLoader.Builder(this)
@@ -85,6 +85,17 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
 
     override fun onCreate() {
         super.onCreate()
+        com.iptv.app.ui.common.LiteMode.init(this)
+        // Só no debug: acusa no logcat leitura de disco/rede na thread da tela,
+        // a causa de "o app não está respondendo" em aparelho fraco (#54).
+        if (BuildConfig.DEBUG) {
+            android.os.StrictMode.setThreadPolicy(
+                android.os.StrictMode.ThreadPolicy.Builder()
+                    .detectDiskReads().detectDiskWrites().detectNetwork()
+                    .penaltyLog()
+                    .build()
+            )
+        }
         // Forçar dark mode em toda a stack do AppCompat: garante que dialogs
         // do sistema (Toast nativo, picker de teclado) também respeitem o
         // tema do app — caso contrário em TVs/launchers com light theme

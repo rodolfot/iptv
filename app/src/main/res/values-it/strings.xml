@@ -531,4 +531,13 @@
     <string name="sync_error_premium">La chiave Premium di questo dispositivo non include la sincronizzazione.</string>
     <string name="sync_error_disconnected">Questo dispositivo è stato scollegato dall\'account. Ricollegalo.</string>
     <string name="sync_error_server">Il server non ha risposto. Riprova da solo.</string>
+    <string name="settings_lite_title">Modalità leggera</string>
+    <string name="settings_lite_label">Modalità leggera</string>
+    <string name="settings_lite_auto">Automatica</string>
+    <string name="settings_lite_on">Sempre attiva</string>
+    <string name="settings_lite_off">Disattivata</string>
+    <string name="settings_lite_status_on">Attiva ora.</string>
+    <string name="settings_lite_status_off">Disattivata ora.</string>
+    <string name="settings_lite_low_end">(Questo dispositivo ha poca memoria.)</string>
+    <string name="settings_lite_hint">Per TV box e autoradio poco potenti: immagini più leggere, meno video in memoria, nessuna anteprima del canale (OK apre subito), nessun testo scorrevole e menu laterali senza animazione.</string>
 </resources>

@@ -4,7 +4,6 @@ package com.iptv.app.ui.common
 
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
-import androidx.compose.foundation.basicMarquee
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -249,8 +248,7 @@ fun PosterCard(
                     style = MaterialTheme.typography.labelSmall,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = (if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                    else Modifier)
+                    modifier = Modifier.focusMarquee(focused)
                         .fillMaxWidth()
                         .padding(horizontal = 6.dp, vertical = 4.dp)
                 )
@@ -339,8 +337,7 @@ fun ChannelCard(
                         style = MaterialTheme.typography.titleSmall,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                        else Modifier
+                        modifier = Modifier.focusMarquee(focused)
                     )
                     if (!nowPlaying.isNullOrBlank()) {
                         @OptIn(ExperimentalFoundationApi::class)
@@ -350,8 +347,7 @@ fun ChannelCard(
                             color = MaterialTheme.colorScheme.onSurfaceVariant,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
-                            modifier = if (focused) Modifier.basicMarquee(iterations = Int.MAX_VALUE)
-                            else Modifier
+                            modifier = Modifier.focusMarquee(focused)
                         )
                         if (nowProgress != null && nowProgress in 0f..1f) {
                             Box(

@@ -531,4 +531,13 @@
     <string name="sync_error_premium">La clé Premium de cet appareil n\'inclut pas la synchronisation.</string>
     <string name="sync_error_disconnected">Cet appareil a été déconnecté du compte. Reconnectez-le.</string>
     <string name="sync_error_server">Le serveur n\'a pas répondu. Nouvel essai automatique.</string>
+    <string name="settings_lite_title">Mode léger</string>
+    <string name="settings_lite_label">Mode léger</string>
+    <string name="settings_lite_auto">Automatique</string>
+    <string name="settings_lite_on">Toujours activé</string>
+    <string name="settings_lite_off">Désactivé</string>
+    <string name="settings_lite_status_on">Activé maintenant.</string>
+    <string name="settings_lite_status_off">Désactivé maintenant.</string>
+    <string name="settings_lite_low_end">(Cet appareil a peu de mémoire.)</string>
+    <string name="settings_lite_hint">Pour les box TV et autoradios peu puissants : images plus légères, moins de vidéo en mémoire, pas d\'aperçu de chaîne (OK ouvre directement), pas de texte défilant et menus latéraux sans animation.</string>
 </resources>

@@ -531,4 +531,13 @@
     <string name="sync_error_premium">Der Premium-Schlüssel dieses Geräts enthält keine Synchronisierung.</string>
     <string name="sync_error_disconnected">Dieses Gerät wurde vom Konto getrennt. Verbinde es erneut.</string>
     <string name="sync_error_server">Der Server hat nicht geantwortet. Neuer Versuch automatisch.</string>
+    <string name="settings_lite_title">Leichter Modus</string>
+    <string name="settings_lite_label">Leichter Modus</string>
+    <string name="settings_lite_auto">Automatisch</string>
+    <string name="settings_lite_on">Immer an</string>
+    <string name="settings_lite_off">Aus</string>
+    <string name="settings_lite_status_on">Jetzt an.</string>
+    <string name="settings_lite_status_off">Jetzt aus.</string>
+    <string name="settings_lite_low_end">(Dieses Gerät hat wenig Speicher.)</string>
+    <string name="settings_lite_hint">Für schwache TV-Boxen und Autoradios: leichtere Bilder, weniger Video im Speicher, keine Kanalvorschau (OK öffnet direkt), kein Lauftext und Seitenmenüs ohne Animation.</string>
 </resources>

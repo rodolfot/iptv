@@ -85,6 +85,7 @@ fun ChannelListWithEpg(
     // Reset sempre que a lista muda de identidade (troca de categoria) — não
     // faz sentido manter o preview de um canal de outra categoria.
     var previewChannel by remember(channels) { mutableStateOf<LiveChannel?>(null) }
+    val lite = com.iptv.app.ui.common.rememberLiteMode()
     val listState = rememberLazyListState()
     val firstFocus = remember { FocusRequester() }
     val favorites by vm.favorites.collectAsState()
@@ -165,6 +166,8 @@ fun ChannelListWithEpg(
                                     previewChannel = null
                                     onPlay(channel)
                                 }
+                                // Modo leve (#54): sem segundo player de prévia, abre direto.
+                                lite -> onPlay(channel)
                                 else -> previewChannel = channel
                             }
                         },

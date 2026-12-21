@@ -76,14 +76,17 @@ fun CollapsibleDrawerLayout(
         return
     }
     var drawerHasFocus by remember { mutableStateOf(false) }
+    // Modo leve (#54): a gaveta abre de uma vez — a animação refaz o layout da
+    // grade a cada quadro, o que trava em aparelho fraco.
+    val lite = rememberLiteMode()
     val width by animateDpAsState(
         targetValue = if (drawerHasFocus) DrawerExpandedWidth else DrawerCollapsedWidth,
-        animationSpec = tween(durationMillis = 180),
+        animationSpec = if (lite) androidx.compose.animation.core.snap() else tween(durationMillis = 180),
         label = "drawer-width"
     )
     val railAlpha by animateFloatAsState(
         targetValue = if (drawerHasFocus) 0f else 1f,
-        animationSpec = tween(durationMillis = 150),
+        animationSpec = if (lite) androidx.compose.animation.core.snap() else tween(durationMillis = 150),
         label = "drawer-rail"
     )
     Box(modifier = modifier.fillMaxSize()) {
