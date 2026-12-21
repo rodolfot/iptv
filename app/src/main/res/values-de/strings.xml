@@ -485,4 +485,29 @@
     <string name="voice_unavailable">Die Spracherkennung ist auf diesem Gerät nicht verfügbar</string>
     <string name="voice_blocked">Dieser Inhalt ist in diesem Profil gesperrt</string>
     <string name="premium_benefit_voice">Sprachbefehle (auf Portugiesisch)</string>
+    <!-- Legenda externa (#45) -->
+    <string name="player_ext_sub">Externer Untertitel</string>
+    <string name="ext_sub_none">Keiner</string>
+    <string name="ext_sub_locked">Premium 🔒</string>
+    <string name="ext_sub_current">Aktiv: %1$s</string>
+    <string name="ext_sub_pick_file">Datei wählen</string>
+    <string name="ext_sub_enter_url">Adresse eingeben</string>
+    <string name="ext_sub_url_label">Adresse des Untertitels (http…)</string>
+    <string name="ext_sub_load">Laden</string>
+    <string name="ext_sub_delay">Versatz: %1$s</string>
+    <string name="ext_sub_remove">Untertitel entfernen</string>
+    <string name="ext_sub_phone_title">Vom Handy senden</string>
+    <string name="ext_sub_phone_hint">Mit der Handykamera im selben WLAN scannen und die .srt- oder .vtt-Datei wählen.</string>
+    <string name="ext_sub_no_network">Verbinde das Gerät per WLAN oder Kabel, um vom Handy zu senden.</string>
+    <string name="ext_sub_loading">Wird geladen…</string>
+    <string name="ext_sub_loaded">Untertitel geladen: %1$s</string>
+    <string name="ext_sub_invalid">Kein gültiger SRT- oder VTT-Untertitel (max. 2 MB).</string>
+    <string name="ext_sub_download_failed">Der Untertitel konnte von dieser Adresse nicht geladen werden.</string>
+    <string name="ext_sub_no_picker">Dieses Gerät hat keine Dateiauswahl. Sende ihn per QR-Code vom Handy.</string>
+    <string name="ext_sub_page_title">Untertitel an den TV senden</string>
+    <string name="ext_sub_page_hint">Wähle die .srt- oder .vtt-Datei. Sie geht über dein Netzwerk direkt an den TV.</string>
+    <string name="ext_sub_page_button">Untertitel wählen</string>
+    <string name="ext_sub_page_sending">Wird gesendet…</string>
+    <string name="ext_sub_page_done">Fertig! Der Untertitel ist auf dem TV.</string>
+    <string name="ext_sub_page_failed">Das hat nicht geklappt. Ist die Datei ein .srt- oder .vtt-Untertitel?</string>
 </resources>

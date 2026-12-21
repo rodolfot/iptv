@@ -485,4 +485,29 @@
     <string name="voice_unavailable">Il riconoscimento vocale non è disponibile su questo dispositivo</string>
     <string name="voice_blocked">Contenuto bloccato in questo profilo</string>
     <string name="premium_benefit_voice">Comandi vocali (in portoghese)</string>
+    <!-- Legenda externa (#45) -->
+    <string name="player_ext_sub">Sottotitolo esterno</string>
+    <string name="ext_sub_none">Nessuno</string>
+    <string name="ext_sub_locked">Premium 🔒</string>
+    <string name="ext_sub_current">In uso: %1$s</string>
+    <string name="ext_sub_pick_file">Scegli file</string>
+    <string name="ext_sub_enter_url">Digita indirizzo</string>
+    <string name="ext_sub_url_label">Indirizzo del sottotitolo (http…)</string>
+    <string name="ext_sub_load">Carica</string>
+    <string name="ext_sub_delay">Ritardo: %1$s</string>
+    <string name="ext_sub_remove">Rimuovi sottotitolo</string>
+    <string name="ext_sub_phone_title">Invia dal telefono</string>
+    <string name="ext_sub_phone_hint">Inquadra con la fotocamera del telefono, sulla stessa rete Wi-Fi, e scegli il file .srt o .vtt.</string>
+    <string name="ext_sub_no_network">Collega il dispositivo al Wi-Fi o via cavo per inviare dal telefono.</string>
+    <string name="ext_sub_loading">Caricamento…</string>
+    <string name="ext_sub_loaded">Sottotitolo caricato: %1$s</string>
+    <string name="ext_sub_invalid">Non è un sottotitolo SRT o VTT valido (max 2 MB).</string>
+    <string name="ext_sub_download_failed">Impossibile scaricare il sottotitolo da questo indirizzo.</string>
+    <string name="ext_sub_no_picker">Questo dispositivo non ha un selettore di file. Invialo dal telefono con il codice QR.</string>
+    <string name="ext_sub_page_title">Invia sottotitolo alla TV</string>
+    <string name="ext_sub_page_hint">Scegli il file .srt o .vtt. Arriva direttamente alla TV tramite la tua rete.</string>
+    <string name="ext_sub_page_button">Scegli sottotitolo</string>
+    <string name="ext_sub_page_sending">Invio…</string>
+    <string name="ext_sub_page_done">Fatto! Il sottotitolo è sulla TV.</string>
+    <string name="ext_sub_page_failed">Non ha funzionato. Il file è un sottotitolo .srt o .vtt?</string>
 </resources>

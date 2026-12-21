@@ -485,4 +485,29 @@
     <string name="voice_unavailable">Voice recognition isn’t available on this device</string>
     <string name="voice_blocked">This content is blocked in this profile</string>
     <string name="premium_benefit_voice">Voice commands (in Portuguese)</string>
+    <!-- Legenda externa (#45) -->
+    <string name="player_ext_sub">External subtitle</string>
+    <string name="ext_sub_none">None</string>
+    <string name="ext_sub_locked">Premium 🔒</string>
+    <string name="ext_sub_current">In use: %1$s</string>
+    <string name="ext_sub_pick_file">Choose file</string>
+    <string name="ext_sub_enter_url">Type address</string>
+    <string name="ext_sub_url_label">Subtitle address (http…)</string>
+    <string name="ext_sub_load">Load</string>
+    <string name="ext_sub_delay">Delay: %1$s</string>
+    <string name="ext_sub_remove">Remove subtitle</string>
+    <string name="ext_sub_phone_title">Send from phone</string>
+    <string name="ext_sub_phone_hint">Point your phone camera, on the same Wi-Fi network, and pick the .srt or .vtt file.</string>
+    <string name="ext_sub_no_network">Connect this device to Wi-Fi or cable to send from a phone.</string>
+    <string name="ext_sub_loading">Loading…</string>
+    <string name="ext_sub_loaded">Subtitle loaded: %1$s</string>
+    <string name="ext_sub_invalid">Not a valid SRT or VTT subtitle (max. 2 MB).</string>
+    <string name="ext_sub_download_failed">Could not download the subtitle from this address.</string>
+    <string name="ext_sub_no_picker">This device has no file picker. Send it from your phone with the QR code.</string>
+    <string name="ext_sub_page_title">Send subtitle to the TV</string>
+    <string name="ext_sub_page_hint">Pick the .srt or .vtt file. It goes straight to the TV over your network.</string>
+    <string name="ext_sub_page_button">Choose subtitle</string>
+    <string name="ext_sub_page_sending">Sending…</string>
+    <string name="ext_sub_page_done">Done! The subtitle is on the TV.</string>
+    <string name="ext_sub_page_failed">That didn\'t work. Is the file an .srt or .vtt subtitle?</string>
 </resources>

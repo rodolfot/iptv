@@ -485,4 +485,29 @@
     <string name="voice_unavailable">La reconnaissance vocale n’est pas disponible sur cet appareil</string>
     <string name="voice_blocked">Contenu bloqué dans ce profil</string>
     <string name="premium_benefit_voice">Commandes vocales (en portugais)</string>
+    <!-- Legenda externa (#45) -->
+    <string name="player_ext_sub">Sous-titre externe</string>
+    <string name="ext_sub_none">Aucun</string>
+    <string name="ext_sub_locked">Premium 🔒</string>
+    <string name="ext_sub_current">Utilisé : %1$s</string>
+    <string name="ext_sub_pick_file">Choisir un fichier</string>
+    <string name="ext_sub_enter_url">Saisir l\'adresse</string>
+    <string name="ext_sub_url_label">Adresse du sous-titre (http…)</string>
+    <string name="ext_sub_load">Charger</string>
+    <string name="ext_sub_delay">Décalage : %1$s</string>
+    <string name="ext_sub_remove">Retirer le sous-titre</string>
+    <string name="ext_sub_phone_title">Envoyer depuis le téléphone</string>
+    <string name="ext_sub_phone_hint">Visez avec l\'appareil photo du téléphone, sur le même réseau Wi-Fi, et choisissez le fichier .srt ou .vtt.</string>
+    <string name="ext_sub_no_network">Connectez l\'appareil au Wi-Fi ou par câble pour envoyer depuis le téléphone.</string>
+    <string name="ext_sub_loading">Chargement…</string>
+    <string name="ext_sub_loaded">Sous-titre chargé : %1$s</string>
+    <string name="ext_sub_invalid">Ce n\'est pas un sous-titre SRT ou VTT valide (2 Mo max.).</string>
+    <string name="ext_sub_download_failed">Impossible de télécharger le sous-titre à cette adresse.</string>
+    <string name="ext_sub_no_picker">Cet appareil n\'a pas de sélecteur de fichiers. Envoyez-le depuis le téléphone avec le code QR.</string>
+    <string name="ext_sub_page_title">Envoyer un sous-titre à la TV</string>
+    <string name="ext_sub_page_hint">Choisissez le fichier .srt ou .vtt. Il va directement à la TV via votre réseau.</string>
+    <string name="ext_sub_page_button">Choisir le sous-titre</string>
+    <string name="ext_sub_page_sending">Envoi…</string>
+    <string name="ext_sub_page_done">C\'est fait ! Le sous-titre est sur la TV.</string>
+    <string name="ext_sub_page_failed">Échec. Le fichier est-il un sous-titre .srt ou .vtt ?</string>
 </resources>

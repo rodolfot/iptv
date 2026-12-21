@@ -125,7 +125,11 @@ fun PremiumPaywallDialog(
             // saía deste botão quando o campo estava fora da área visível.
             TextButton(
                 onClick = onDismiss,
-                modifier = Modifier.focusProperties { if (vm.license.isConfigured) up = keyField }
+                // Só enquanto o campo existe: ativou, ele sai da tela antes do
+                // diálogo fechar, e um ↑ nesse instante derrubava o app.
+                modifier = Modifier.focusProperties {
+                    if (vm.license.isConfigured && !state.premium) up = keyField
+                }
             ) { Text(stringResource(R.string.premium_paywall_later)) }
         }
     )

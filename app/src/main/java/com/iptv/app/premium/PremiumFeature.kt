@@ -30,7 +30,8 @@ enum class PremiumFeature(
     UI_SCALE("uiscale", R.string.premium_benefit_uiscale, true, inAllPlans = true),
     /** Comando de voz (#52). */
     VOICE("voice", R.string.premium_benefit_voice, true, inAllPlans = true),
-    SUBTITLES("subtitles", R.string.premium_benefit_subtitles, false),
+    /** Legendas externas SRT/VTT (#45). */
+    SUBTITLES("subtitles", R.string.premium_benefit_subtitles, true),
     SYNC("sync", R.string.premium_benefit_sync, false);
 
     companion object {

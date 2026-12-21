@@ -2,6 +2,7 @@
 
 package com.iptv.app.ui.player
 
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import android.view.KeyEvent
 import android.view.ViewGroup
 import androidx.activity.compose.BackHandler
@@ -106,6 +107,24 @@ data class PlayerUiState(
     val movieIndex: Int = -1
 )
 
+/** Legenda externa em uso (#45). */
+data class ExternalSubtitle(
+    val key: String,
+    val name: String,
+    val track: com.iptv.app.subtitle.SubtitleTrack,
+    val offsetMs: Long
+)
+
+/** Atraso máximo da legenda externa (10 min para cada lado). */
+const val MAX_SUBTITLE_OFFSET_MS = 600_000L
+
+/** Chave da legenda externa: só filmes e episódios (ao vivo não tem). */
+fun PlayableItem.subtitleKey(): String? = when {
+    movieId >= 0 -> "movie_$movieId"
+    !episodeId.isNullOrBlank() -> "episode_$episodeId"
+    else -> null
+}
+
 /** Item mínimo para navegação entre canais Ao Vivo via D-pad. */
 data class LiveNav(val streamId: Int, val name: String)
 
@@ -158,7 +177,9 @@ class PlayerViewModel @Inject constructor(
     private val liveQueue: LiveQueue,
     /** Anúncios da versão gratuita (pre-roll/post-roll, #29). */
     val ads: com.iptv.app.ads.AdsManager,
-    drivingMonitor: com.iptv.app.car.DrivingMonitor
+    drivingMonitor: com.iptv.app.car.DrivingMonitor,
+    private val subtitleStore: com.iptv.app.subtitle.SubtitleStore,
+    private val httpClient: okhttp3.OkHttpClient
 ) : ViewModel() {
 
     /** Configurações observáveis pelo player (decoder, legenda, áudio-only…). */
@@ -410,6 +431,84 @@ class PlayerViewModel @Inject constructor(
 
     fun setSubtitleStyle(style: com.iptv.app.data.prefs.SubtitleStyle) {
         viewModelScope.launch { settingsStore.setSubtitleStyle(style) }
+    }
+
+    // --- Legenda externa (#45) ---------------------------------------------
+
+    private val _externalSubtitle = MutableStateFlow<ExternalSubtitle?>(null)
+    /** Legenda externa do filme/episódio em tela, ou null. */
+    val externalSubtitle = _externalSubtitle.asStateFlow()
+
+    /** Carrega a legenda guardada deste filme/episódio (ou limpa a anterior). */
+    fun loadExternalSubtitle(item: PlayableItem?) {
+        val key = item?.subtitleKey()
+        if (key == _externalSubtitle.value?.key) return
+        _externalSubtitle.value = null
+        if (key == null) return
+        viewModelScope.launch {
+            val loaded = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+                val saved = subtitleStore.load(currentProfile.id(), key) ?: return@withContext null
+                val text = com.iptv.app.subtitle.SubtitleFile.decode(saved.bytes)
+                val track = com.iptv.app.subtitle.SubtitleFile.parse(text, saved.format)
+                    ?: return@withContext null
+                ExternalSubtitle(key, saved.name, track, saved.offsetMs)
+            }
+            if (loaded != null && _state.value.items.getOrNull(_state.value.currentIndex)?.subtitleKey() == key) {
+                _externalSubtitle.value = loaded
+            }
+        }
+    }
+
+    /** Lê, guarda e mostra uma legenda; false se não for SRT/VTT válido. */
+    suspend fun importSubtitle(item: PlayableItem, name: String, bytes: ByteArray): Boolean {
+        val key = item.subtitleKey() ?: return false
+        if (bytes.size > com.iptv.app.subtitle.SubtitleFile.MAX_BYTES) return false
+        val sub = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            val (format, track) = com.iptv.app.subtitle.SubtitleFile.read(bytes) ?: return@withContext null
+            subtitleStore.save(currentProfile.id(), key, name, format, bytes)
+            ExternalSubtitle(key, name, track, 0L)
+        } ?: return false
+        _externalSubtitle.value = sub
+        return true
+    }
+
+    /** Baixa a legenda de um endereço http(s). */
+    suspend fun importSubtitleFromUrl(item: PlayableItem, url: String): Boolean {
+        val clean = url.trim()
+        val parsed = clean.toHttpUrlOrNull() ?: return false
+        val bytes = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) {
+            runCatching {
+                httpClient.newCall(okhttp3.Request.Builder().url(parsed).build()).execute().use { resp ->
+                    if (!resp.isSuccessful) return@runCatching null
+                    val source = resp.body?.source() ?: return@runCatching null
+                    // Lê no máximo o limite + 1: maior que isso não é legenda.
+                    source.request(com.iptv.app.subtitle.SubtitleFile.MAX_BYTES + 1L)
+                    val buffered = source.buffer.size
+                    if (buffered > com.iptv.app.subtitle.SubtitleFile.MAX_BYTES) null
+                    else source.buffer.readByteArray()
+                }
+            }.getOrNull()
+        } ?: return false
+        val name = parsed.pathSegments.lastOrNull { it.isNotBlank() } ?: parsed.host
+        return importSubtitle(item, name, bytes)
+    }
+
+    /** Atraso da legenda: positivo = aparece mais tarde. */
+    fun shiftExternalSubtitle(deltaMs: Long) {
+        val sub = _externalSubtitle.value ?: return
+        val offset = (sub.offsetMs + deltaMs).coerceIn(-MAX_SUBTITLE_OFFSET_MS, MAX_SUBTITLE_OFFSET_MS)
+        _externalSubtitle.value = sub.copy(offsetMs = offset)
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            subtitleStore.setOffset(currentProfile.id(), sub.key, offset)
+        }
+    }
+
+    fun removeExternalSubtitle() {
+        val sub = _externalSubtitle.value ?: return
+        _externalSubtitle.value = null
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) {
+            subtitleStore.remove(currentProfile.id(), sub.key)
+        }
     }
 
     fun onTransition(index: Int) {
@@ -1068,6 +1167,35 @@ fun PlayerScreen(
     LaunchedEffect(settings.subtitleScalePercent, settings.subtitleStyle, playerView) {
         applySubtitleStyle(playerView, settings.subtitleScalePercent, settings.subtitleStyle)
     }
+
+    // Legenda externa (#45): a guardada deste filme/episódio volta sozinha;
+    // no gratuito (ou com a licença vencida) não aparece.
+    val hasExternalSubtitles = com.iptv.app.ui.premium.rememberHasPremium(
+        com.iptv.app.premium.PremiumFeature.SUBTITLES
+    )
+    val externalSubtitle by vm.externalSubtitle.collectAsState()
+    val activeExternalSubtitle = externalSubtitle.takeIf { hasExternalSubtitles }
+    var showExternalSubtitle by remember { mutableStateOf(false) }
+    var showSubtitlePaywall by remember { mutableStateOf(false) }
+    LaunchedEffect(state.items, state.currentIndex) {
+        vm.loadExternalSubtitle(state.items.getOrNull(state.currentIndex))
+    }
+    // Com a externa em uso, a legenda embutida sai para não sobrepor.
+    DisposableEffect(activeExternalSubtitle != null, exo) {
+        if (activeExternalSubtitle == null) return@DisposableEffect onDispose { }
+        val wasDisabled = androidx.media3.common.C.TRACK_TYPE_TEXT in
+            exo.trackSelectionParameters.disabledTrackTypes
+        exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+            .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, true)
+            .build()
+        onDispose {
+            if (!wasDisabled) {
+                exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_TEXT, false)
+                    .build()
+            }
+        }
+    }
     // Sleep timer: pausa a reprodução após o tempo escolhido.
     LaunchedEffect(sleepMinutes) {
         if (sleepMinutes > 0) {
@@ -1279,6 +1407,14 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { playerView }
         )
+        activeExternalSubtitle?.let {
+            ExternalSubtitleOverlay(
+                player = exo,
+                subtitle = it,
+                scalePercent = settings.subtitleScalePercent,
+                style = settings.subtitleStyle
+            )
+        }
         if (dim.useTouchUi && !inPip) {
             // Gestos de toque (#22): brilho/volume deslizando, ±10s com toque
             // duplo, toque simples alterna os controles.
@@ -1372,6 +1508,16 @@ fun PlayerScreen(
                     vm.setSubtitleStyle(all[(all.indexOf(settings.subtitleStyle) + 1) % all.size])
                 },
                 onSubtitleScale = { vm.setSubtitleScale(it) },
+                externalSubtitleLabel = when {
+                    state.items.getOrNull(state.currentIndex)?.subtitleKey() == null -> null
+                    !hasExternalSubtitles -> androidx.compose.ui.res.stringResource(com.iptv.app.R.string.ext_sub_locked)
+                    else -> externalSubtitle?.name
+                        ?: androidx.compose.ui.res.stringResource(com.iptv.app.R.string.ext_sub_none)
+                },
+                onOpenExternalSubtitle = {
+                    showOptions = false
+                    if (hasExternalSubtitles) showExternalSubtitle = true else showSubtitlePaywall = true
+                },
                 onToggleLiveFormat = {
                     val current = settings.streamFormatOverrides[state.liveStreamId] ?: settings.streamFormat
                     vm.setLiveFormat(
@@ -1408,6 +1554,25 @@ fun PlayerScreen(
                     showAudioFormat = false
                 },
                 onDismiss = { showAudioFormat = false }
+            )
+        }
+        if (showExternalSubtitle) {
+            val item = state.items.getOrNull(state.currentIndex)
+            if (item?.subtitleKey() != null && hasExternalSubtitles) {
+                ExternalSubtitleDialog(
+                    vm = vm,
+                    item = item,
+                    current = externalSubtitle,
+                    onDismiss = { showExternalSubtitle = false }
+                )
+            } else {
+                showExternalSubtitle = false
+            }
+        }
+        if (showSubtitlePaywall) {
+            com.iptv.app.ui.premium.PremiumPaywallDialog(
+                com.iptv.app.premium.PremiumFeature.SUBTITLES,
+                onDismiss = { showSubtitlePaywall = false }
             )
         }
         if (showTracks) {
@@ -1699,7 +1864,15 @@ private fun applySubtitleStyle(
     scalePercent: Int,
     style: com.iptv.app.data.prefs.SubtitleStyle
 ) {
-    val sub = view.subtitleView ?: return
+    view.subtitleView?.let { applySubtitleStyle(it, scalePercent, style) }
+}
+
+/** Mesmo estilo para a legenda do player e a legenda externa (#45). */
+internal fun applySubtitleStyle(
+    sub: androidx.media3.ui.SubtitleView,
+    scalePercent: Int,
+    style: com.iptv.app.data.prefs.SubtitleStyle
+) {
     sub.setFractionalTextSize(
         androidx.media3.ui.SubtitleView.DEFAULT_TEXT_SIZE_FRACTION * (scalePercent / 100f)
     )
@@ -1763,6 +1936,9 @@ private fun PlayerOptionsDialog(
     onToggleAudioOnly: () -> Unit,
     onCycleSubtitleStyle: () -> Unit,
     onSubtitleScale: (Int) -> Unit,
+    /** Valor da linha "Legenda externa" (#45); null = não se aplica (ao vivo). */
+    externalSubtitleLabel: String?,
+    onOpenExternalSubtitle: () -> Unit,
     onToggleLiveFormat: () -> Unit,
     onOpenExternal: () -> Unit,
     tracks: Tracks,
@@ -1797,6 +1973,12 @@ private fun PlayerOptionsDialog(
             selectedTrackLabel(tracks, androidx.media3.common.C.TRACK_TYPE_TEXT) ?: offTxt,
             onOpenTracks
         ))
+        externalSubtitleLabel?.let {
+            add(OptionSpec(
+                androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_ext_sub),
+                it, onOpenExternalSubtitle
+            ))
+        }
         add(OptionSpec(
             androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_aspect),
             aspectLabel, onCycleResizeMode

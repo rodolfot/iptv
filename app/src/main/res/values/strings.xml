@@ -487,4 +487,29 @@
     <string name="voice_unavailable">O reconhecimento de voz não está disponível neste aparelho</string>
     <string name="voice_blocked">Conteúdo bloqueado neste perfil</string>
     <string name="premium_benefit_voice">Comando de voz</string>
+    <!-- Legenda externa (#45) -->
+    <string name="player_ext_sub">Legenda externa</string>
+    <string name="ext_sub_none">Nenhuma</string>
+    <string name="ext_sub_locked">Premium 🔒</string>
+    <string name="ext_sub_current">Em uso: %1$s</string>
+    <string name="ext_sub_pick_file">Escolher arquivo</string>
+    <string name="ext_sub_enter_url">Digitar endereço</string>
+    <string name="ext_sub_url_label">Endereço da legenda (http…)</string>
+    <string name="ext_sub_load">Carregar</string>
+    <string name="ext_sub_delay">Atraso: %1$s</string>
+    <string name="ext_sub_remove">Remover legenda</string>
+    <string name="ext_sub_phone_title">Enviar do celular</string>
+    <string name="ext_sub_phone_hint">Aponte a câmera do celular, na mesma rede Wi-Fi, e escolha o arquivo .srt ou .vtt.</string>
+    <string name="ext_sub_no_network">Conecte o aparelho a uma rede Wi-Fi ou cabo para enviar pelo celular.</string>
+    <string name="ext_sub_loading">Carregando…</string>
+    <string name="ext_sub_loaded">Legenda carregada: %1$s</string>
+    <string name="ext_sub_invalid">Não é uma legenda SRT ou VTT válida (máx. 2 MB).</string>
+    <string name="ext_sub_download_failed">Não foi possível baixar a legenda deste endereço.</string>
+    <string name="ext_sub_no_picker">Este aparelho não tem seletor de arquivos. Envie pelo celular com o QR code.</string>
+    <string name="ext_sub_page_title">Enviar legenda para a TV</string>
+    <string name="ext_sub_page_hint">Escolha o arquivo .srt ou .vtt. Ele vai direto para a TV pela sua rede.</string>
+    <string name="ext_sub_page_button">Escolher legenda</string>
+    <string name="ext_sub_page_sending">Enviando…</string>
+    <string name="ext_sub_page_done">Pronto! A legenda já está na TV.</string>
+    <string name="ext_sub_page_failed">Não deu certo. O arquivo é uma legenda .srt ou .vtt?</string>
 </resources>
