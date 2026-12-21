@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [4.0.9] — 2026-12-21
+
 ### Added
 
 - **Legendas externas (Premium, #45)**: em filmes e episódios, Opções → "Legenda externa" carrega um arquivo SRT ou VTT pelo seletor de arquivos, por endereço (URL) ou **enviado do celular**: a TV mostra um QR code e o arquivo vai direto pela rede de casa, sem passar pela internet. Ajuste de atraso de 0,5 em 0,5 s, na hora e sem recarregar o vídeo. A legenda e o atraso ficam guardados por filme ou episódio e por perfil. Acentos corretos também em arquivos Windows-1252. Usa o tamanho e o estilo de legenda das Configurações.
