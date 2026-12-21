@@ -32,7 +32,8 @@ enum class PremiumFeature(
     VOICE("voice", R.string.premium_benefit_voice, true, inAllPlans = true),
     /** Legendas externas SRT/VTT (#45). */
     SUBTITLES("subtitles", R.string.premium_benefit_subtitles, true),
-    SYNC("sync", R.string.premium_benefit_sync, false);
+    /** Favoritos e progresso entre aparelhos (#48). */
+    SYNC("sync", R.string.premium_benefit_sync, true);
 
     companion object {
         /** Perfis (cada um com a sua lista) na versão gratuita. */

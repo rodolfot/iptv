@@ -510,4 +510,25 @@
     <string name="ext_sub_page_sending">Enviando…</string>
     <string name="ext_sub_page_done">¡Listo! El subtítulo ya está en la TV.</string>
     <string name="ext_sub_page_failed">No funcionó. ¿El archivo es un subtítulo .srt o .vtt?</string>
+    <string name="sync_title">Sincronización</string>
+    <string name="sync_description">Favoritos, \"Ver más tarde\" y el progreso de películas y series iguales en todos tus dispositivos Premium. Los perfiles coinciden por la misma lista y el mismo nombre.</string>
+    <string name="sync_connect_locked">Conectar a la cuenta 🔒 Premium</string>
+    <string name="sync_connect_qr">Conectar con código QR</string>
+    <string name="sync_connect_email">Entrar con correo y contraseña</string>
+    <string name="sync_qr_hint">Apunta la cámara del móvil, entra en tu cuenta del sitio y confirma.</string>
+    <string name="sync_qr_manual">O entra en %1$s y escribe el código.</string>
+    <string name="sync_code_expired">El código caducó. Genera otro.</string>
+    <string name="sync_email">Correo de la cuenta del sitio</string>
+    <string name="sync_password">Contraseña</string>
+    <string name="sync_email_hint">La misma cuenta usada para comprar Premium.</string>
+    <string name="sync_login">Entrar</string>
+    <string name="sync_connected_as">Conectado a %1$s</string>
+    <string name="sync_last">Última sincronización: %1$s</string>
+    <string name="sync_never">Aún no se sincronizó.</string>
+    <string name="sync_now">Sincronizar ahora</string>
+    <string name="sync_disconnect">Desconectar</string>
+    <string name="sync_error_offline">Sin conexión con el servidor. Reintenta solo.</string>
+    <string name="sync_error_premium">La clave Premium de este dispositivo no incluye la sincronización.</string>
+    <string name="sync_error_disconnected">Este dispositivo se desconectó de la cuenta. Conéctalo de nuevo.</string>
+    <string name="sync_error_server">El servidor no respondió. Reintenta solo.</string>
 </resources>

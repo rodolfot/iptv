@@ -28,9 +28,11 @@ class Converters {
         MovieFtsEntity::class,
         SeriesFtsEntity::class,
         EpgProgrammeEntity::class,
-        DetailCacheEntity::class
+        DetailCacheEntity::class,
+        SyncOutboxEntity::class,
+        SyncControlEntity::class
     ],
-    version = 10,
+    version = 11,
     exportSchema = false
 )
 @TypeConverters(Converters::class)
@@ -48,4 +50,5 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun seriesCacheDao(): SeriesCacheDao
     abstract fun epgDao(): EpgDao
     abstract fun detailCacheDao(): DetailCacheDao
+    abstract fun syncDao(): SyncDao
 }

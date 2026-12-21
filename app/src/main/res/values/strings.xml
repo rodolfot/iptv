@@ -512,4 +512,25 @@
     <string name="ext_sub_page_sending">Enviando…</string>
     <string name="ext_sub_page_done">Pronto! A legenda já está na TV.</string>
     <string name="ext_sub_page_failed">Não deu certo. O arquivo é uma legenda .srt ou .vtt?</string>
+    <string name="sync_title">Sincronização</string>
+    <string name="sync_description">Favoritos, \"Quero ver\" e o progresso de filmes e séries iguais em todos os seus aparelhos com Premium. Os perfis se combinam pela mesma lista e o mesmo nome.</string>
+    <string name="sync_connect_locked">Conectar à conta 🔒 Premium</string>
+    <string name="sync_connect_qr">Conectar com QR code</string>
+    <string name="sync_connect_email">Entrar com e-mail e senha</string>
+    <string name="sync_qr_hint">Aponte a câmera do celular, entre na sua conta do site e confirme.</string>
+    <string name="sync_qr_manual">Ou acesse %1$s e digite o código.</string>
+    <string name="sync_code_expired">O código expirou. Gere outro.</string>
+    <string name="sync_email">E-mail da conta do site</string>
+    <string name="sync_password">Senha</string>
+    <string name="sync_email_hint">A mesma conta usada para comprar o Premium.</string>
+    <string name="sync_login">Entrar</string>
+    <string name="sync_connected_as">Conectado a %1$s</string>
+    <string name="sync_last">Última sincronização: %1$s</string>
+    <string name="sync_never">Ainda não sincronizou.</string>
+    <string name="sync_now">Sincronizar agora</string>
+    <string name="sync_disconnect">Desconectar</string>
+    <string name="sync_error_offline">Sem conexão com o servidor. Tenta de novo sozinho.</string>
+    <string name="sync_error_premium">A chave Premium deste aparelho não inclui a sincronização.</string>
+    <string name="sync_error_disconnected">Este aparelho foi desconectado da conta. Conecte de novo.</string>
+    <string name="sync_error_server">O servidor não respondeu. Tenta de novo sozinho.</string>
 </resources>

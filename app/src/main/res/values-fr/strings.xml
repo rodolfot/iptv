@@ -510,4 +510,25 @@
     <string name="ext_sub_page_sending">Envoi…</string>
     <string name="ext_sub_page_done">C\'est fait ! Le sous-titre est sur la TV.</string>
     <string name="ext_sub_page_failed">Échec. Le fichier est-il un sous-titre .srt ou .vtt ?</string>
+    <string name="sync_title">Synchronisation</string>
+    <string name="sync_description">Favoris, « À voir » et progression des films et séries identiques sur tous vos appareils Premium. Les profils correspondent par la même liste et le même nom.</string>
+    <string name="sync_connect_locked">Connecter le compte 🔒 Premium</string>
+    <string name="sync_connect_qr">Connecter avec un QR code</string>
+    <string name="sync_connect_email">Se connecter avec e-mail et mot de passe</string>
+    <string name="sync_qr_hint">Visez avec l\'appareil photo du téléphone, connectez-vous au compte du site et confirmez.</string>
+    <string name="sync_qr_manual">Ou allez sur %1$s et tapez le code.</string>
+    <string name="sync_code_expired">Le code a expiré. Générez-en un autre.</string>
+    <string name="sync_email">E-mail du compte du site</string>
+    <string name="sync_password">Mot de passe</string>
+    <string name="sync_email_hint">Le même compte que pour acheter Premium.</string>
+    <string name="sync_login">Se connecter</string>
+    <string name="sync_connected_as">Connecté à %1$s</string>
+    <string name="sync_last">Dernière synchronisation : %1$s</string>
+    <string name="sync_never">Pas encore synchronisé.</string>
+    <string name="sync_now">Synchroniser</string>
+    <string name="sync_disconnect">Déconnecter</string>
+    <string name="sync_error_offline">Pas de connexion au serveur. Nouvel essai automatique.</string>
+    <string name="sync_error_premium">La clé Premium de cet appareil n\'inclut pas la synchronisation.</string>
+    <string name="sync_error_disconnected">Cet appareil a été déconnecté du compte. Reconnectez-le.</string>
+    <string name="sync_error_server">Le serveur n\'a pas répondu. Nouvel essai automatique.</string>
 </resources>

@@ -115,6 +115,9 @@ class LicenseManager @Inject constructor(
 
     fun isPremium(): Boolean = _state.value.premium
 
+    /** Token assinado da licença ativa, para provar o Premium ao portal (sincronização, #48). */
+    fun token(): String? = if (_state.value.premium) prefs.getString(KEY_TOKEN, null) else null
+
     /** Ver [LicenseState.has]. */
     fun has(feature: PremiumFeature): Boolean = _state.value.has(feature)
 

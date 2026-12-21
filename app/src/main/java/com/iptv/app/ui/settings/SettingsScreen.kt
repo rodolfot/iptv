@@ -890,6 +890,10 @@ fun SettingsScreen(
             PremiumSettingsContent()
         }
 
+        SettingsSection(title = stringResource(R.string.sync_title)) {
+            SyncSettingsContent()
+        }
+
         SettingsSection(title = stringResource(R.string.settings_history)) {
             TouchableButton(compact = true, onClick = { historyDialogOpen = true }) {
                 Text(stringResource(R.string.settings_history_clear))
@@ -1113,6 +1117,7 @@ private val SETTINGS_SECTIONS = listOf(
     R.string.settings_catalog,
     R.string.settings_epg,
     R.string.premium_title,
+    R.string.sync_title,
     R.string.settings_history,
     R.string.settings_session,
     R.string.settings_about

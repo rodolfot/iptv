@@ -510,4 +510,25 @@
     <string name="ext_sub_page_sending">Wird gesendet…</string>
     <string name="ext_sub_page_done">Fertig! Der Untertitel ist auf dem TV.</string>
     <string name="ext_sub_page_failed">Das hat nicht geklappt. Ist die Datei ein .srt- oder .vtt-Untertitel?</string>
+    <string name="sync_title">Synchronisierung</string>
+    <string name="sync_description">Favoriten, Merkliste und Fortschritt bei Filmen und Serien auf all deinen Premium-Geräten gleich. Profile werden über dieselbe Liste und denselben Namen zugeordnet.</string>
+    <string name="sync_connect_locked">Mit Konto verbinden 🔒 Premium</string>
+    <string name="sync_connect_qr">Mit QR-Code verbinden</string>
+    <string name="sync_connect_email">Mit E-Mail und Passwort anmelden</string>
+    <string name="sync_qr_hint">Richte die Handykamera darauf, melde dich im Website-Konto an und bestätige.</string>
+    <string name="sync_qr_manual">Oder öffne %1$s und gib den Code ein.</string>
+    <string name="sync_code_expired">Der Code ist abgelaufen. Erzeuge einen neuen.</string>
+    <string name="sync_email">E-Mail des Website-Kontos</string>
+    <string name="sync_password">Passwort</string>
+    <string name="sync_email_hint">Dasselbe Konto wie beim Premium-Kauf.</string>
+    <string name="sync_login">Anmelden</string>
+    <string name="sync_connected_as">Verbunden mit %1$s</string>
+    <string name="sync_last">Letzte Synchronisierung: %1$s</string>
+    <string name="sync_never">Noch nicht synchronisiert.</string>
+    <string name="sync_now">Jetzt synchronisieren</string>
+    <string name="sync_disconnect">Trennen</string>
+    <string name="sync_error_offline">Keine Verbindung zum Server. Neuer Versuch automatisch.</string>
+    <string name="sync_error_premium">Der Premium-Schlüssel dieses Geräts enthält keine Synchronisierung.</string>
+    <string name="sync_error_disconnected">Dieses Gerät wurde vom Konto getrennt. Verbinde es erneut.</string>
+    <string name="sync_error_server">Der Server hat nicht geantwortet. Neuer Versuch automatisch.</string>
 </resources>

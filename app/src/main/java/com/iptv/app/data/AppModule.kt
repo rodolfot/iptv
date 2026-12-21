@@ -5,6 +5,7 @@ import androidx.room.Room
 import com.iptv.app.data.api.XtreamApi
 import com.iptv.app.data.db.ALL_MIGRATIONS
 import com.iptv.app.data.db.AppDatabase
+import com.iptv.app.data.db.SyncTriggers
 import com.squareup.moshi.Moshi
 import com.squareup.moshi.kotlin.reflect.KotlinJsonAdapterFactory
 import dagger.Module
@@ -78,6 +79,7 @@ object AppModule {
     fun provideDatabase(@ApplicationContext context: Context): AppDatabase =
         Room.databaseBuilder(context, AppDatabase::class.java, "iptv.db")
             .addMigrations(*ALL_MIGRATIONS)
+            .addCallback(SyncTriggers.callback)
             // Cache-only fallback: if a migration is missing for a future version
             // we keep favorites/progress and just rebuild the catalog from the API.
             .fallbackToDestructiveMigrationOnDowngrade()
@@ -96,8 +98,5 @@ object AppModule {
     @Provides fun provideSeriesCacheDao(db: AppDatabase) = db.seriesCacheDao()
     @Provides fun provideEpgDao(db: AppDatabase) = db.epgDao()
     @Provides fun provideDetailCacheDao(db: AppDatabase) = db.detailCacheDao()
-
-    @Provides @Singleton
-    fun provideSyncBackend(): com.iptv.app.data.sync.SyncBackend =
-        com.iptv.app.data.sync.NoopSyncBackend()
+    @Provides fun provideSyncDao(db: AppDatabase) = db.syncDao()
 }

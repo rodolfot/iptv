@@ -6,6 +6,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Added
+
+- **Sincronização entre aparelhos (Premium, #48)**: Configurações → Sincronização conecta o aparelho à conta do site por QR code (confirmado no celular) ou com e-mail e senha. Favoritos, "Quero ver" e o progresso de filmes, episódios e séries ficam iguais em todos os aparelhos com Premium, em até um minuto; sem internet, as mudanças esperam e vão depois. Os perfis se combinam pela mesma lista e o mesmo nome. Cada aparelho precisa da própria chave Premium. Vale a alteração mais recente, mesmo em aparelho com o relógio errado. Na conta do site: aparelhos conectados, apagar os dados sincronizados e excluir a conta.
+
 ## [4.0.9] — 2026-12-21
 
 ### Added

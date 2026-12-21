@@ -510,4 +510,25 @@
     <string name="ext_sub_page_sending">Invio…</string>
     <string name="ext_sub_page_done">Fatto! Il sottotitolo è sulla TV.</string>
     <string name="ext_sub_page_failed">Non ha funzionato. Il file è un sottotitolo .srt o .vtt?</string>
+    <string name="sync_title">Sincronizzazione</string>
+    <string name="sync_description">Preferiti, \"Da guardare\" e avanzamento di film e serie uguali su tutti i tuoi dispositivi Premium. I profili si abbinano per la stessa lista e lo stesso nome.</string>
+    <string name="sync_connect_locked">Collega account 🔒 Premium</string>
+    <string name="sync_connect_qr">Collega con codice QR</string>
+    <string name="sync_connect_email">Accedi con e-mail e password</string>
+    <string name="sync_qr_hint">Inquadra con la fotocamera del telefono, accedi all\'account del sito e conferma.</string>
+    <string name="sync_qr_manual">Oppure vai su %1$s e digita il codice.</string>
+    <string name="sync_code_expired">Il codice è scaduto. Generane un altro.</string>
+    <string name="sync_email">E-mail dell\'account del sito</string>
+    <string name="sync_password">Password</string>
+    <string name="sync_email_hint">Lo stesso account usato per acquistare Premium.</string>
+    <string name="sync_login">Accedi</string>
+    <string name="sync_connected_as">Collegato a %1$s</string>
+    <string name="sync_last">Ultima sincronizzazione: %1$s</string>
+    <string name="sync_never">Non ancora sincronizzato.</string>
+    <string name="sync_now">Sincronizza ora</string>
+    <string name="sync_disconnect">Scollega</string>
+    <string name="sync_error_offline">Nessuna connessione al server. Riprova da solo.</string>
+    <string name="sync_error_premium">La chiave Premium di questo dispositivo non include la sincronizzazione.</string>
+    <string name="sync_error_disconnected">Questo dispositivo è stato scollegato dall\'account. Ricollegalo.</string>
+    <string name="sync_error_server">Il server non ha risposto. Riprova da solo.</string>
 </resources>

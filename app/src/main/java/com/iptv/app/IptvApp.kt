@@ -25,6 +25,7 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var license: com.iptv.app.premium.LicenseManager
+    @Inject lateinit var syncScheduler: com.iptv.app.data.sync.SyncScheduler
 
     override val workManagerConfiguration: Configuration
         get() = Configuration.Builder()
@@ -103,7 +104,10 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
         com.iptv.app.diag.DiagLog.init(this)
         com.iptv.app.diag.DiagLog.i("App iniciado ${BuildConfig.VERSION_NAME}")
         Notifications.ensureChannels(this)
-        CoroutineScope(SupervisorJob() + Dispatchers.IO).launch {
+        val appScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+        // Sincronização entre aparelhos (#48): só age com a conta conectada e Premium.
+        syncScheduler.start(this, appScope)
+        appScope.launch {
             // Revalida a licença Premium offline logo no boot (#29).
             runCatching { license.load() }
             val s = settings.flow.first()

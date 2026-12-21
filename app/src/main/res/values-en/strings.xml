@@ -510,4 +510,25 @@
     <string name="ext_sub_page_sending">Sending…</string>
     <string name="ext_sub_page_done">Done! The subtitle is on the TV.</string>
     <string name="ext_sub_page_failed">That didn\'t work. Is the file an .srt or .vtt subtitle?</string>
+    <string name="sync_title">Sync</string>
+    <string name="sync_description">Favorites, Watch list and movie and series progress kept the same on all your Premium devices. Profiles match by the same playlist and the same name.</string>
+    <string name="sync_connect_locked">Connect account 🔒 Premium</string>
+    <string name="sync_connect_qr">Connect with QR code</string>
+    <string name="sync_connect_email">Sign in with email and password</string>
+    <string name="sync_qr_hint">Point your phone camera, sign in to your website account and confirm.</string>
+    <string name="sync_qr_manual">Or go to %1$s and type the code.</string>
+    <string name="sync_code_expired">The code expired. Generate another.</string>
+    <string name="sync_email">Website account email</string>
+    <string name="sync_password">Password</string>
+    <string name="sync_email_hint">The same account used to buy Premium.</string>
+    <string name="sync_login">Sign in</string>
+    <string name="sync_connected_as">Connected to %1$s</string>
+    <string name="sync_last">Last sync: %1$s</string>
+    <string name="sync_never">Not synced yet.</string>
+    <string name="sync_now">Sync now</string>
+    <string name="sync_disconnect">Disconnect</string>
+    <string name="sync_error_offline">No connection to the server. It retries on its own.</string>
+    <string name="sync_error_premium">This device\'s Premium key does not include sync.</string>
+    <string name="sync_error_disconnected">This device was disconnected from the account. Connect again.</string>
+    <string name="sync_error_server">The server did not respond. It retries on its own.</string>
 </resources>
