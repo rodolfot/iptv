@@ -561,4 +561,12 @@
         <item quantity="one">%d Audio-Auswahl gespeichert.</item>
         <item quantity="other">%d Audio-Auswahlen gespeichert.</item>
     </plurals>
+    <string name="reminder_hint">Wähle eine Sendung, um bei Beginn erinnert zu werden</string>
+    <string name="reminder_set">Erinnerung erstellt — Hinweis 1 Min. vorher</string>
+    <string name="reminder_removed">Erinnerung entfernt</string>
+    <string name="reminder_now_title">Beginnt jetzt: %1$s</string>
+    <string name="reminder_now_text">Auf %1$s</string>
+    <string name="reminder_watch">Ansehen</string>
+    <string name="reminder_dismiss">Schließen</string>
+    <string name="notif_channel_reminders">Programmerinnerungen</string>
 </resources>

@@ -561,4 +561,12 @@
         <item quantity="one">%d audio choice saved.</item>
         <item quantity="other">%d audio choices saved.</item>
     </plurals>
+    <string name="reminder_hint">Select a programme to be reminded when it starts</string>
+    <string name="reminder_set">Reminder set — alert 1 min before</string>
+    <string name="reminder_removed">Reminder removed</string>
+    <string name="reminder_now_title">Starting now: %1$s</string>
+    <string name="reminder_now_text">On %1$s</string>
+    <string name="reminder_watch">Watch</string>
+    <string name="reminder_dismiss">Close</string>
+    <string name="notif_channel_reminders">Guide reminders</string>
 </resources>

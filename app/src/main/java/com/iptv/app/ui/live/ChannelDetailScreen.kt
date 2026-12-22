@@ -1,6 +1,12 @@
 package com.iptv.app.ui.live
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
+import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.graphics.Color
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -39,6 +45,11 @@ import com.iptv.app.data.db.FavoriteDao
 import com.iptv.app.data.db.FavoriteEntity
 import com.iptv.app.data.epg.EpgRepository
 import com.iptv.app.data.prefs.CurrentProfile
+import com.iptv.app.data.reminder.ProgramReminder
+import com.iptv.app.data.reminder.ProgramReminders
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import com.iptv.app.domain.model.ContentType
 import com.iptv.app.domain.model.LiveChannel
 import com.iptv.app.ui.common.LocalSnackbar
@@ -66,10 +77,19 @@ data class ChannelDetailState(
 class ChannelDetailViewModel @Inject constructor(
     private val epg: EpgRepository,
     private val favoriteDao: FavoriteDao,
-    private val currentProfile: CurrentProfile
+    private val currentProfile: CurrentProfile,
+    private val reminders: ProgramReminders
 ) : ViewModel() {
     private val _state = MutableStateFlow(ChannelDetailState())
     val state = _state.asStateFlow()
+
+    /** Lembretes ligados (ids `streamId_inicio`), para o sino na lista. */
+    val reminderIds = reminders.items.map { list -> list.mapTo(HashSet()) { it.id } }
+        .stateIn(viewModelScope, SharingStarted.Eagerly, emptySet())
+
+    /** Liga/desliga o lembrete do programa; true = ligado. */
+    fun toggleReminder(channel: LiveChannel, p: EpgProgrammeEntity): Boolean =
+        reminders.toggle(ProgramReminder(channel.id, channel.name, p.title, p.startMs, p.stopMs))
 
     fun load(channel: LiveChannel) {
         viewModelScope.launch {
@@ -132,6 +152,9 @@ fun ChannelDetailScreen(
     val snackbar = LocalSnackbar.current
     val addedMsg = stringResource(R.string.snack_favorite_added)
     val removedMsg = stringResource(R.string.snack_favorite_removed)
+    val reminderOnMsg = stringResource(R.string.reminder_set)
+    val reminderOffMsg = stringResource(R.string.reminder_removed)
+    val reminderIds by vm.reminderIds.collectAsState()
     LaunchedEffect(channel.id) { vm.load(channel) }
     androidx.activity.compose.BackHandler(onBack = onBack)
 
@@ -237,6 +260,11 @@ fun ChannelDetailScreen(
         }
         if (state.upcoming.isNotEmpty()) {
             Text(stringResource(R.string.channel_upcoming), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.reminder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             val dayFmt = remember { SimpleDateFormat("EEE, dd/MM", Locale.getDefault()) }
             var lastDay = ""
             state.upcoming.forEach { p ->
@@ -248,7 +276,14 @@ fun ChannelDetailScreen(
                     )
                     lastDay = day
                 }
-                ProgrammeRow(p, isNow = false)
+                ProgrammeRow(
+                    p, isNow = false,
+                    reminderOn = "${channel.id}_${p.startMs}" in reminderIds,
+                    onClick = {
+                        val on = vm.toggleReminder(channel, p)
+                        snackbar?.show(if (on) reminderOnMsg else reminderOffMsg)
+                    }
+                )
             }
         }
     }
@@ -265,16 +300,34 @@ private fun timeshiftArgs(channel: LiveChannel, minutesAgo: Int): PlayerArgs =
     )
 
 @Composable
-private fun ProgrammeRow(p: EpgProgrammeEntity, isNow: Boolean) {
+private fun ProgrammeRow(
+    p: EpgProgrammeEntity,
+    isNow: Boolean,
+    reminderOn: Boolean = false,
+    /** Programa futuro: liga/desliga o lembrete. */
+    onClick: (() -> Unit)? = null
+) {
     val timeFmt = remember { SimpleDateFormat("HH:mm", Locale.getDefault()) }
     val dim = rememberTvDim()
     val isPhone = dim.formFactor == com.iptv.app.ui.common.FormFactor.Phone
     val titleColor = if (isNow) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onBackground
-    val timeText = "${timeFmt.format(Date(p.startMs))}–${timeFmt.format(Date(p.stopMs))}"
+    val timeText = (if (reminderOn) "\uD83D\uDD14 " else "") +
+        "${timeFmt.format(Date(p.startMs))}–${timeFmt.format(Date(p.stopMs))}"
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(8.dp)
 
     Column(
         modifier = Modifier
             .fillMaxWidth()
+            .then(
+                if (onClick == null) Modifier else Modifier
+                    .clip(shape)
+                    .background(if (focused) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
+                    .border(2.dp, if (focused) MaterialTheme.colorScheme.primary else Color.Transparent, shape)
+                    .onFocusChanged { focused = it.isFocused }
+                    .clickable(onClick = onClick)
+                    .padding(horizontal = 8.dp)
+            )
             .padding(vertical = if (isPhone) 8.dp else 4.dp)
     ) {
         if (isPhone) {

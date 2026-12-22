@@ -82,6 +82,7 @@ class MainActivity : ComponentActivity() {
 
     @Inject lateinit var homeChannelPublisher: com.iptv.app.tv.HomeChannelPublisher
     @Inject lateinit var licenseManager: com.iptv.app.premium.LicenseManager
+    @Inject lateinit var programReminders: com.iptv.app.data.reminder.ProgramReminders
 
     /** Pedido externo (deep link, busca do sistema, voz) ainda não atendido. */
     private val pendingRequest = mutableStateOf<ExternalRequest?>(null)
@@ -251,6 +252,12 @@ class MainActivity : ComponentActivity() {
                                 request = pendingRequest.value,
                                 onRequestConsumed = { pendingRequest.value = null }
                             )
+                            // Lembretes do guia: aviso na hora, em qualquer tela.
+                            com.iptv.app.ui.common.ReminderHost(programReminders) {
+                                pendingRequest.value = ExternalRequest.Play(
+                                    com.iptv.app.work.ProgramReminderWorker.args(it)
+                                )
+                            }
                             SnackbarHost(
                                 hostState = snackbarHostState,
                                 modifier = Modifier

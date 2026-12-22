@@ -562,4 +562,12 @@
         <item quantity="other">%d choix audio enregistrés.</item>
         <item quantity="many">%d choix audio enregistrés.</item>
     </plurals>
+    <string name="reminder_hint">Sélectionnez un programme pour être prévenu à son début</string>
+    <string name="reminder_set">Rappel créé — alerte 1 min avant</string>
+    <string name="reminder_removed">Rappel supprimé</string>
+    <string name="reminder_now_title">Commence maintenant : %1$s</string>
+    <string name="reminder_now_text">Sur %1$s</string>
+    <string name="reminder_watch">Regarder</string>
+    <string name="reminder_dismiss">Fermer</string>
+    <string name="notif_channel_reminders">Rappels du guide</string>
 </resources>

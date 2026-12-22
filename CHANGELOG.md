@@ -8,10 +8,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ### Added
 
+- **Lembretes do guia**: na tela do canal, selecione um programa de "A seguir" para ser avisado (🔔). Um minuto antes do início aparece um aviso por cima de qualquer tela, inclusive do player, com "Assistir"; com o app fechado, sai uma notificação que abre o canal.
 - **Premium revalidado no servidor**: ao abrir o app (e a cada 6 h com ele aberto) a chave é conferida no portal. Revogada, vencida ou desvinculada, o Premium fica suspenso; se a chave voltar a valer, ele volta sozinho, sem redigitar. Sem internet ou com o portal fora do ar, nada muda. Mudanças de plano chegam sem reativar. Requer o portal com `/api/license/v1/refresh`.
 
 ### Changed
 
+- Falha ao atualizar o guia (EPG) agora fica registrada no log do aparelho, em vez de sumir em silêncio.
 - **Nome "Tarta TV" em todos os textos** e nos 6 idiomas: nome embaixo do ícone, canal na tela inicial da TV, "Sobre", boas-vindas, saída e avisos (antes "TartaTV").
 
 ## [4.2.1] — 2026-12-21

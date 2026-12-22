@@ -562,4 +562,12 @@
         <item quantity="other">%d scelte audio salvate.</item>
         <item quantity="many">%d scelte audio salvate.</item>
     </plurals>
+    <string name="reminder_hint">Seleziona un programma per ricevere un avviso quando inizia</string>
+    <string name="reminder_set">Promemoria creato — avviso 1 min prima</string>
+    <string name="reminder_removed">Promemoria rimosso</string>
+    <string name="reminder_now_title">Inizia ora: %1$s</string>
+    <string name="reminder_now_text">Sul canale %1$s</string>
+    <string name="reminder_watch">Guarda</string>
+    <string name="reminder_dismiss">Chiudi</string>
+    <string name="notif_channel_reminders">Promemoria della guida</string>
 </resources>

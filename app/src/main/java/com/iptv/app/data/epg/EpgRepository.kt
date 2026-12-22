@@ -74,7 +74,7 @@ class EpgRepository @Inject constructor(
         epgDao.deleteExpired(windowStart)
         cacheMeta.upsert(CacheMetaEntity(SCOPE, now))
         collected.size
-    }
+    }.onFailure { android.util.Log.w("EpgRepository", "Guia não atualizado: ${it.javaClass.simpleName}: ${it.message}") }
 
     suspend fun currentForChannels(channelIds: List<String>): Map<String, EpgProgrammeEntity> {
         if (channelIds.isEmpty()) return emptyMap()

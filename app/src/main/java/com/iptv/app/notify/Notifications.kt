@@ -17,6 +17,7 @@ object NotificationChannels {
     const val RESUME = "resume"
     const val ERRORS = "errors"
     const val UPDATES = "updates"
+    const val REMINDERS = "reminders"
 }
 
 object Notifications {
@@ -48,6 +49,11 @@ object Notifications {
             NotificationChannel(
                 NotificationChannels.UPDATES,
                 context.getString(R.string.notif_channel_updates),
+                NotificationManager.IMPORTANCE_HIGH
+            ),
+            NotificationChannel(
+                NotificationChannels.REMINDERS,
+                context.getString(R.string.notif_channel_reminders),
                 NotificationManager.IMPORTANCE_HIGH
             ),
         ).forEach(mgr::createNotificationChannel)

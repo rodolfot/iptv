@@ -562,4 +562,12 @@
         <item quantity="other">%d elecciones de audio guardadas.</item>
         <item quantity="many">%d elecciones de audio guardadas.</item>
     </plurals>
+    <string name="reminder_hint">Selecciona un programa para recibir un aviso cuando empiece</string>
+    <string name="reminder_set">Recordatorio creado — aviso 1 min antes</string>
+    <string name="reminder_removed">Recordatorio eliminado</string>
+    <string name="reminder_now_title">Empieza ahora: %1$s</string>
+    <string name="reminder_now_text">En el canal %1$s</string>
+    <string name="reminder_watch">Ver</string>
+    <string name="reminder_dismiss">Cerrar</string>
+    <string name="notif_channel_reminders">Recordatorios de la guía</string>
 </resources>
