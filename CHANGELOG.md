@@ -6,6 +6,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Changed
+
+- **Novo player de filmes e séries**: controles do próprio app, todos do mesmo tamanho, no lugar dos controles padrão (botão de pausa pequeno e ícones desproporcionais). Em cima: Voltar, nome da série com "T1E2 • episódio" (ou o filme) e voz. No meio: **episódio/filme anterior**, voltar 10 s, play/pausa, avançar 10 s e **próximo episódio/filme**. Embaixo: barra de tempo (no controle, ←/→ com ela selecionada; no toque, toque ou arraste) e os atalhos "Áudio e legendas" e "Mais opções". Funciona por toque, controle remoto e volante (⏮/⏭ e CH+/CH− trocam de episódio). Pausado, os controles ficam na tela. Ao Vivo continua como estava.
+- **"Anterior" sempre volta ao episódio anterior** (antes, às vezes só voltava ao começo do episódio atual).
+- **Aviso de próximo episódio** com "Assistir agora" e "Cancelar"; cancelado, o episódio termina e o player para em vez de avançar sozinho.
+
 ## [4.3.1] — 2026-12-22
 
 ### Changed

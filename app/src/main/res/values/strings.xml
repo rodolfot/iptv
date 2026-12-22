@@ -578,4 +578,15 @@
     <string name="category_show_hidden">Mostrar categorias ocultas (%1$d)</string>
     <string name="category_hint">Segure OK numa categoria para fixar no topo ou ocultar</string>
     <string name="guide_reminder_hint">Segure OK num programa futuro para ser lembrado (🔔)</string>
+    <string name="player_prev_episode">Episódio anterior</string>
+    <string name="player_next_episode">Próximo episódio</string>
+    <string name="player_prev_movie">Filme anterior</string>
+    <string name="player_back_10">Voltar 10 segundos</string>
+    <string name="player_forward_10">Avançar 10 segundos</string>
+    <string name="player_play">Reproduzir</string>
+    <string name="player_pause">Pausar</string>
+    <string name="player_seek_bar">Posição do vídeo</string>
+    <string name="player_audio_subtitles">Áudio e legendas</string>
+    <string name="player_more_options">Mais opções</string>
+    <string name="player_watch_now">Assistir agora</string>
 </resources>

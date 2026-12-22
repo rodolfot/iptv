@@ -576,4 +576,15 @@
     <string name="category_show_hidden">Ausgeblendete Kategorien zeigen (%1$d)</string>
     <string name="category_hint">OK auf einer Kategorie gedrückt halten, um sie anzuheften oder auszublenden</string>
     <string name="guide_reminder_hint">OK auf einer kommenden Sendung halten, um erinnert zu werden (🔔)</string>
+    <string name="player_prev_episode">Vorherige Folge</string>
+    <string name="player_next_episode">Nächste Folge</string>
+    <string name="player_prev_movie">Vorheriger Film</string>
+    <string name="player_back_10">10 Sekunden zurück</string>
+    <string name="player_forward_10">10 Sekunden vor</string>
+    <string name="player_play">Abspielen</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_seek_bar">Videoposition</string>
+    <string name="player_audio_subtitles">Audio &amp; Untertitel</string>
+    <string name="player_more_options">Weitere Optionen</string>
+    <string name="player_watch_now">Jetzt ansehen</string>
 </resources>

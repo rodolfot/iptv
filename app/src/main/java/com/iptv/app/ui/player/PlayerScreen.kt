@@ -622,6 +622,11 @@ fun PlayerScreen(
     var isInitialBuffering by remember(args) { mutableStateOf(true) }
     // Guard contra STATE_ENDED reemitido em sequência (alguns drivers).
     var lastEndedIndex by remember { mutableStateOf(-1) }
+    // Reflete exo.isPlaying para o ícone play/pausa e para não esconder os
+    // controles com o vídeo pausado.
+    var isPlayingNow by remember { mutableStateOf(false) }
+    // "Cancelar" no aviso de próximo episódio: não avança sozinho deste item.
+    var nextUpCancelledFor by remember { mutableStateOf(-1) }
     // Capturado aqui (composable) porque o listener do ExoPlayer abaixo não
     // pode chamar stringResource — só é lido depois de esgotar as tentativas
     // de reconexão do STATE_ENDED sem próximo item (ver onPlaybackStateChanged).
@@ -874,7 +879,7 @@ fun PlayerScreen(
             kotlinx.coroutines.delay(500L)
             val dur = exo.duration
             val pos = exo.currentPosition
-            if (dur <= 0L || !exo.hasNextMediaItem()) {
+            if (dur <= 0L || !exo.hasNextMediaItem() || nextUpCancelledFor == exo.currentMediaItemIndex) {
                 nextUpRemaining = 0
                 continue
             }
@@ -899,6 +904,13 @@ fun PlayerScreen(
                 val idx = exo.currentMediaItemIndex
                 vm.onTransition(idx)
                 playbackError = null
+                // "Cancelar" vale só para o episódio em que foi escolhido.
+                exo.pauseAtEndOfMediaItems = false
+                nextUpCancelledFor = -1
+            }
+
+            override fun onIsPlayingChanged(isPlaying: Boolean) {
+                isPlayingNow = isPlaying
             }
 
             override fun onTracksChanged(newTracks: Tracks) {
@@ -933,7 +945,9 @@ fun PlayerScreen(
                 // Guard contra duplo skip: alguns drivers podem reemitir
                 // STATE_ENDED antes do seek concluir. Marca o índice no qual
                 // já tratamos o ENDED e ignora reemissões para o mesmo item.
-                if (playbackState == Player.STATE_ENDED && exo.hasNextMediaItem()) {
+                if (playbackState == Player.STATE_ENDED && exo.hasNextMediaItem() &&
+                    nextUpCancelledFor != exo.currentMediaItemIndex
+                ) {
                     val idx = exo.currentMediaItemIndex
                     if (idx != lastEndedIndex) {
                         lastEndedIndex = idx
@@ -1110,6 +1124,13 @@ fun PlayerScreen(
     // Tracks) appears/disappears together with the playback controls instead
     // of always sitting on top of the video.
     var controlsVisible by remember { mutableStateOf(true) }
+    // Filme/episódio usam os controles do app (VodControls); Ao Vivo segue
+    // com o controlador do Media3.
+    val vodChrome = !state.isLive && state.items.isNotEmpty()
+    // Cada interação reinicia a contagem para esconder os controles.
+    var chromeTick by remember { mutableStateOf(0) }
+    // Foco no aviso "Próximo episódio" (botões Assistir agora / Cancelar).
+    var bannerHasFocus by remember { mutableStateOf(false) }
     // Title overlay fades out 5s after the player opens (and again 5s after
     // controls reappear). The back button stays with the controls, but the
     // title shouldn't linger over the picture.
@@ -1155,7 +1176,8 @@ fun PlayerScreen(
         backVisible = true
         kotlinx.coroutines.delay(5000)
         backVisible = false
-        if (overlayHasFocus) {
+        // Filme/episódio: quem esconde (e devolve o foco) é o timer dos controles.
+        if (overlayHasFocus && !vodChrome) {
             overlayHasFocus = false
             runCatching { focusRequester.requestFocus() }
         }
@@ -1167,11 +1189,13 @@ fun PlayerScreen(
     // longer (8s vs 5s), but we still eventually hide and steal focus back to
     // the root so the buttons disappear.
     val playerViewRef = remember { mutableStateOf<PlayerView?>(null) }
-    LaunchedEffect(controlsVisible, overlayHasFocus) {
+    LaunchedEffect(controlsVisible, overlayHasFocus, chromeTick, isPlayingNow, vodChrome) {
         if (controlsVisible) {
+            // Pausado, os controles do filme/episódio ficam na tela.
+            if (vodChrome && !isPlayingNow) return@LaunchedEffect
             val timeoutMs = if (overlayHasFocus) 8000L else 5000L
             kotlinx.coroutines.delay(timeoutMs)
-            playerViewRef.value?.hideController()
+            if (vodChrome) controlsVisible = false else playerViewRef.value?.hideController()
             if (overlayHasFocus) {
                 overlayHasFocus = false
                 runCatching { focusRequester.requestFocus() }
@@ -1293,9 +1317,43 @@ fun PlayerScreen(
     // ao minimizar (#22).
     LandscapeWhilePlaying(enabled = isPhone)
     AutoEnterPip(enabled = dim.useTouchUi && state.items.isNotEmpty())
-    LaunchedEffect(inPip) {
-        playerView.useController = !inPip
-        if (inPip) playerView.hideController()
+    LaunchedEffect(inPip, vodChrome) {
+        playerView.useController = !inPip && !vodChrome
+        if (inPip || vodChrome) playerView.hideController()
+        if (vodChrome && !inPip) controlsVisible = true
+    }
+    val showChrome: () -> Unit = {
+        if (vodChrome) {
+            controlsVisible = true
+            chromeTick++
+        } else playerView.showController()
+    }
+    val saveCurrent: () -> Unit = {
+        state.items.getOrNull(exo.currentMediaItemIndex)?.let {
+            vm.saveProgress(it, exo.currentPosition, exo.duration.coerceAtLeast(0L))
+        }
+    }
+    // Próximo/anterior de filme e episódio: os mesmos para botões, controle,
+    // teclas de mídia e volante. Anterior vai sempre ao item anterior (sem
+    // ele, volta ao início).
+    val goNext: () -> Boolean = {
+        when {
+            exo.hasNextMediaItem() -> { saveCurrent(); exo.seekToNextMediaItem(); exo.playWhenReady = true; true }
+            state.movieIndex in 0 until state.movieSiblings.lastIndex -> { saveCurrent(); vm.stepMovie(1); true }
+            else -> false
+        }
+    }
+    val goPrevious: () -> Boolean = {
+        when {
+            exo.hasPreviousMediaItem() -> { saveCurrent(); exo.seekToPreviousMediaItem(); exo.playWhenReady = true; true }
+            state.movieIndex > 0 -> { saveCurrent(); vm.stepMovie(-1); true }
+            else -> { exo.seekTo(0L); true }
+        }
+    }
+    val seekBy: (Long) -> Unit = { delta ->
+        val dur = exo.duration
+        val target = (exo.currentPosition + delta).coerceAtLeast(0L)
+        exo.seekTo(if (dur > 0) target.coerceAtMost(dur) else target)
     }
     // Volante, Bluetooth, fones, assistente e voz (#23, #52) chegam por aqui.
     val currentMinimize by androidx.compose.runtime.rememberUpdatedState(onMinimize)
@@ -1309,16 +1367,7 @@ fun PlayerScreen(
                     vm.zapLive(delta)
                     return true
                 }
-                if (delta > 0) {
-                    when {
-                        exo.hasNextMediaItem() -> exo.seekToNextMediaItem()
-                        state.movieIndex in 0 until state.movieSiblings.lastIndex -> vm.stepMovie(1)
-                        else -> return false
-                    }
-                } else {
-                    exo.seekToPrevious()
-                }
-                return true
+                return if (delta > 0) goNext() else goPrevious()
             }
 
             override fun open(args: PlayerArgs): Boolean {
@@ -1366,22 +1415,21 @@ fun PlayerScreen(
                 // Durante o anúncio só o botão "Pular" responde (sem zapping,
                 // seek nem pausa do conteúdo por baixo).
                 if (adBreak != null) return@onPreviewKeyEvent false
+                // Filme/episódio: qualquer tecla mostra os controles.
+                if (vodChrome) showChrome()
+                val overlayFocused = overlayHasFocus || bannerHasFocus
                 // Teclas de mídia do controle, do teclado e do volante:
                 // CH+/CH− e ⏭/⏮ trocam de canal no Ao Vivo e de episódio/
                 // filme no VOD.
                 when (com.iptv.app.ui.common.InputMapper.actionOf(evt.key.nativeKeyCode)) {
                     com.iptv.app.ui.common.InputAction.CHANNEL_UP,
                     com.iptv.app.ui.common.InputAction.NEXT -> {
-                        if (state.isLive) vm.zapLive(1)
-                        else if (exo.hasNextMediaItem()) exo.seekToNextMediaItem()
-                        else vm.stepMovie(1)
+                        if (state.isLive) vm.zapLive(1) else goNext()
                         return@onPreviewKeyEvent true
                     }
                     com.iptv.app.ui.common.InputAction.CHANNEL_DOWN,
                     com.iptv.app.ui.common.InputAction.PREVIOUS -> {
-                        if (state.isLive) vm.zapLive(-1)
-                        else if (exo.hasPreviousMediaItem()) exo.seekToPreviousMediaItem()
-                        else vm.stepMovie(-1)
+                        if (state.isLive) vm.zapLive(-1) else goPrevious()
                         return@onPreviewKeyEvent true
                     }
                     com.iptv.app.ui.common.InputAction.PLAY -> {
@@ -1401,7 +1449,7 @@ fun PlayerScreen(
                         // focado, esquerda/direita deve mover entre os botões,
                         // não fazer seek. Só as teclas físicas de mídia
                         // (MediaRewind/MediaFastForward) sempre fazem seek.
-                        if (overlayHasFocus && evt.key == Key.DirectionLeft) {
+                        if (overlayFocused && evt.key == Key.DirectionLeft) {
                             false
                         } else if (state.isLive && evt.key == Key.DirectionLeft) {
                             // Ao Vivo: esquerda volta um canal (seek não faz
@@ -1409,20 +1457,20 @@ fun PlayerScreen(
                             vm.zapLive(-1)
                             true
                         } else {
-                            playerView.showController()
+                            showChrome()
                             exo.seekTo((exo.currentPosition - seekStepMs).coerceAtLeast(0L))
                             true
                         }
                     }
                     Key.DirectionRight, Key.MediaFastForward -> {
-                        if (overlayHasFocus && evt.key == Key.DirectionRight) {
+                        if (overlayFocused && evt.key == Key.DirectionRight) {
                             false
                         } else if (state.isLive && evt.key == Key.DirectionRight) {
                             // Ao Vivo: direita avança um canal.
                             vm.zapLive(1)
                             true
                         } else {
-                            playerView.showController()
+                            showChrome()
                             val target = exo.currentPosition + seekStepMs
                             val dur = exo.duration
                             exo.seekTo(if (dur > 0) target.coerceAtMost(dur) else target)
@@ -1430,7 +1478,11 @@ fun PlayerScreen(
                         }
                     }
                     Key.DirectionUp, Key.DirectionDown -> {
-                        if (overlayHasFocus) {
+                        if (overlayFocused && vodChrome) {
+                            // Controles do filme/episódio: ↑/↓ andam entre
+                            // as linhas de botões.
+                            false
+                        } else if (overlayFocused) {
                             if (evt.key == Key.DirectionDown) {
                                 // Descer da barra devolve o foco ao vídeo
                                 // (OK volta a pausar/retomar).
@@ -1438,43 +1490,43 @@ fun PlayerScreen(
                                 true
                             } else false
                         } else {
-                            playerView.showController()
+                            showChrome()
                             focusOverlayRequest++
                             true
                         }
                     }
                     Key.DirectionCenter, Key.Enter, Key.Spacebar, Key.MediaPlayPause -> {
-                        if (overlayHasFocus && evt.key != Key.MediaPlayPause) {
+                        if (overlayFocused && evt.key != Key.MediaPlayPause) {
                             // Let the focused overlay button (Back, Tracks)
                             // handle the OK press instead of toggling playback.
                             false
                         } else {
-                            playerView.showController()
+                            showChrome()
                             if (exo.isPlaying) exo.pause() else exo.play()
                             true
                         }
                     }
                     else -> when (evt.key.nativeKeyCode) {
                         KeyEvent.KEYCODE_DPAD_LEFT -> {
-                            if (overlayHasFocus) {
+                            if (overlayFocused) {
                                 false
                             } else if (state.isLive) {
                                 vm.zapLive(-1)
                                 true
                             } else {
-                                playerView.showController()
+                                showChrome()
                                 exo.seekTo((exo.currentPosition - seekStepMs).coerceAtLeast(0L))
                                 true
                             }
                         }
                         KeyEvent.KEYCODE_DPAD_RIGHT -> {
-                            if (overlayHasFocus) {
+                            if (overlayFocused) {
                                 false
                             } else if (state.isLive) {
                                 vm.zapLive(1)
                                 true
                             } else {
-                                playerView.showController()
+                                showChrome()
                                 val target = exo.currentPosition + seekStepMs
                                 val dur = exo.duration
                                 exo.seekTo(if (dur > 0) target.coerceAtMost(dur) else target)
@@ -1515,15 +1567,42 @@ fun PlayerScreen(
                     val dur = exo.duration
                     val target = (exo.currentPosition + delta).coerceAtLeast(0L)
                     exo.seekTo(if (dur > 0) target.coerceAtMost(dur) else target)
-                    playerView.showController()
+                    showChrome()
                 },
                 onToggleControls = {
-                    if (playerView.isControllerFullyVisible) playerView.hideController()
+                    if (vodChrome) {
+                        if (controlsVisible) controlsVisible = false else showChrome()
+                    } else if (playerView.isControllerFullyVisible) playerView.hideController()
                     else playerView.showController()
                 }
             )
         }
-        if (backVisible && !inPip) {
+        if (vodChrome && controlsVisible && !inPip && adBreak == null && playbackError == null && !isInitialBuffering) {
+            val item = state.items.getOrNull(state.currentIndex)
+            val isEpisode = !item?.episodeId.isNullOrBlank()
+            VodControls(
+                player = exo,
+                title = if (isEpisode) item?.seriesTitle?.takeIf { it.isNotBlank() } ?: state.title else state.title,
+                subtitle = if (isEpisode && !item?.seriesTitle.isNullOrBlank()) state.title else null,
+                isPlaying = isPlayingNow,
+                hasPrevious = exo.hasPreviousMediaItem() || state.movieIndex > 0,
+                hasNext = exo.hasNextMediaItem() || state.movieIndex in 0 until state.movieSiblings.lastIndex,
+                isEpisode = isEpisode,
+                compact = isPhone,
+                playFocus = overlayFirstButton,
+                onBack = onMinimize,
+                onPrevious = { goPrevious(); showChrome() },
+                onNext = { goNext(); showChrome() },
+                onSeekBy = { seekBy(it); showChrome() },
+                onSeekTo = { exo.seekTo(it); showChrome() },
+                onPlayPause = { if (exo.isPlaying) exo.pause() else exo.play(); showChrome() },
+                onTracks = { showTracks = true },
+                onOptions = { showOptions = true },
+                onFocusChanged = { overlayHasFocus = it },
+                badge = { audioBadge?.takeIf { it.isImmersive || it.channels != null }?.let { AudioBadgeChip(it) } }
+            )
+        }
+        if (!vodChrome && backVisible && !inPip) {
             androidx.compose.foundation.layout.Row(
                 modifier = Modifier
                     .align(Alignment.TopStart)
@@ -1693,19 +1772,34 @@ fun PlayerScreen(
         // Banner pequeno no canto inferior direito durante os últimos 10s
         // antes da transição automática. O usuário pediu o aviso pra não
         // ser pego de surpresa quando um episódio acaba.
-        if (nextUpRemaining > 0) {
+        val nextUpVisible = nextUpRemaining > 0 && adBreak == null && !inPip
+        val watchNowFocus = remember { FocusRequester() }
+        // No controle, o foco vai para "Assistir agora" (OK troca na hora);
+        // no toque, os botões ficam só para tocar.
+        LaunchedEffect(nextUpVisible) {
+            if (nextUpVisible && !dim.useTouchUi && !overlayHasFocus) {
+                androidx.compose.runtime.withFrameNanos { }
+                runCatching { watchNowFocus.requestFocus() }
+            } else if (!nextUpVisible && bannerHasFocus) {
+                bannerHasFocus = false
+                runCatching { focusRequester.requestFocus() }
+            }
+        }
+        if (nextUpVisible) {
             val nextIdx = exo.nextMediaItemIndex
             val nextItem = state.items.getOrNull(nextIdx)
             Box(
                 modifier = Modifier
                     .align(Alignment.BottomEnd)
                     .safeDrawingPadding()
-                    .padding(20.dp)
+                    .padding(com.iptv.app.ui.common.LocalOverscanPadding.current)
+                    .padding(start = 20.dp, end = 20.dp, bottom = if (controlsVisible && vodChrome) 120.dp else 20.dp)
                     .background(
-                        Color(0xCC000000),
-                        androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+                        Color(0xE6000000),
+                        androidx.compose.foundation.shape.RoundedCornerShape(12.dp)
                     )
-                    .padding(horizontal = 14.dp, vertical = 10.dp)
+                    .onFocusChanged { bannerHasFocus = it.hasFocus }
+                    .padding(horizontal = 16.dp, vertical = 12.dp)
             ) {
                 Column {
                     Text(
@@ -1723,8 +1817,27 @@ fun PlayerScreen(
                             color = Color.White,
                             maxLines = 1,
                             overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
-                            modifier = Modifier.padding(top = 2.dp)
+                            modifier = Modifier.padding(top = 2.dp).width(320.dp)
                         )
+                    }
+                    androidx.compose.foundation.layout.Row(
+                        modifier = Modifier.padding(top = 10.dp),
+                        horizontalArrangement = androidx.compose.foundation.layout.Arrangement.spacedBy(10.dp)
+                    ) {
+                        TouchableButton(
+                            onClick = { goNext() },
+                            compact = true,
+                            modifier = Modifier.focusRequester(watchNowFocus)
+                        ) { Text(androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_watch_now)) }
+                        TouchableButton(
+                            onClick = {
+                                // Termina este episódio e para (não avança sozinho).
+                                nextUpCancelledFor = exo.currentMediaItemIndex
+                                exo.pauseAtEndOfMediaItems = true
+                                nextUpRemaining = 0
+                            },
+                            compact = true
+                        ) { Text(androidx.compose.ui.res.stringResource(com.iptv.app.R.string.cancel)) }
                     }
                 }
             }

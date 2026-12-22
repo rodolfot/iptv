@@ -576,4 +576,15 @@
     <string name="category_show_hidden">Show hidden categories (%1$d)</string>
     <string name="category_hint">Hold OK on a category to pin it or hide it</string>
     <string name="guide_reminder_hint">Hold OK on an upcoming programme to be reminded (🔔)</string>
+    <string name="player_prev_episode">Previous episode</string>
+    <string name="player_next_episode">Next episode</string>
+    <string name="player_prev_movie">Previous movie</string>
+    <string name="player_back_10">Back 10 seconds</string>
+    <string name="player_forward_10">Forward 10 seconds</string>
+    <string name="player_play">Play</string>
+    <string name="player_pause">Pause</string>
+    <string name="player_seek_bar">Video position</string>
+    <string name="player_audio_subtitles">Audio &amp; subtitles</string>
+    <string name="player_more_options">More options</string>
+    <string name="player_watch_now">Watch now</string>
 </resources>
