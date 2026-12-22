@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [4.3.1] — 2026-12-22
+
 ### Changed
 
 - **Revogação imediata do Premium**: com o app na tela (inclusive durante a reprodução), a chave é conferida no portal a cada minuto, em vez de a cada 6 h. Revogada, vencida, desvinculada ou apagada no painel, o Premium cai em até 1 minuto; reativada, volta sozinho no mesmo prazo. O vídeo em andamento não é interrompido: só os recursos Premium são bloqueados.
