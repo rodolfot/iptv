@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [4.3.0] — 2026-12-22
+
 ### Added
 
 - **Organizar categorias**: segure OK numa categoria da gaveta (Ao Vivo, Filmes e Séries) para **fixar no topo** (📌, na ordem em que foram fixadas) ou **ocultar**. As ocultas voltam em Configurações → Catálogo → "Mostrar categorias ocultas". Ocultar a categoria aberta passa para a próxima. Vale para o aparelho.
