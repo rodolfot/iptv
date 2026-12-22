@@ -428,6 +428,7 @@
     <string name="player_driving_video_paused">Video aus, solange das Fahrzeug fährt – der Ton läuft weiter.</string>
     <string name="premium_title">Premium</string>
     <string name="premium_device_id">Geräte-ID (MAC): %1$s</string>
+    <string name="premium_needs_online">Premium pausiert: Die App braucht Internet, um deinen Schlüssel zu bestätigen (mindestens einmal am Tag). Es kommt automatisch zurück, sobald eine Verbindung besteht.</string>
     <string name="premium_status_free">Kostenlose Version (mit Werbung). Mit Premium:</string>
     <string name="premium_status_active">Premium aktiv · Schlüssel %1$s</string>
     <string name="premium_expires">Gültig bis %1$s</string>

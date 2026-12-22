@@ -428,6 +428,7 @@
     <string name="player_driving_video_paused">Video spento con il veicolo in movimento: l\'audio continua.</string>
     <string name="premium_title">Premium</string>
     <string name="premium_device_id">ID dispositivo (MAC): %1$s</string>
+    <string name="premium_needs_online">Premium in pausa: l\'app ha bisogno di internet per confermare la tua chiave (almeno una volta al giorno). Torna da solo appena connesso.</string>
     <string name="premium_status_free">Versione gratuita (con pubblicità). Con Premium:</string>
     <string name="premium_status_active">Premium attivo · chiave %1$s</string>
     <string name="premium_expires">Valido fino al %1$s</string>

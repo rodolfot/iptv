@@ -6,6 +6,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Changed
+
+- **Revogação imediata do Premium**: com o app na tela (inclusive durante a reprodução), a chave é conferida no portal a cada minuto, em vez de a cada 6 h. Revogada, vencida ou desvinculada, o Premium cai em até 1 minuto; reativada, volta sozinho no mesmo prazo. O vídeo em andamento não é interrompido: só os recursos Premium são bloqueados.
+- **Premium offline vale por até 1 dia**: sem confirmar a chave no portal por mais de 24 h (sem internet ou com o portal fora do ar), o app fica na versão gratuita e mostra o aviso em Configurações → Premium, até conectar de novo. Atrasar o relógio do aparelho não estende o prazo. Quem atualiza ganha o prazo de 1 dia a partir da atualização. Requer o portal com o limite por aparelho em `/api/license/v1/refresh`.
+
 ## [4.3.0] — 2026-12-22
 
 ### Added

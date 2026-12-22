@@ -146,16 +146,27 @@ class MainActivity : ComponentActivity() {
         return super.dispatchKeyEvent(mapped)
     }
 
+    /** Revalidação do Premium enquanto o app está na tela (revogação em até 1 min). */
+    private var licensePoll: kotlinx.coroutines.Job? = null
+
     override fun onStart() {
         super.onStart()
         com.iptv.app.diag.DiagLog.i("Tela: onStart")
+        licensePoll?.cancel()
+        licensePoll = lifecycleScope.launch {
+            // 1ª conferência respeita o intervalo mínimo (a abertura do app já conferiu);
+            // depois, uma a cada minuto. Falha de rede só espera o próximo ciclo.
+            runCatching { licenseManager.refresh() }
+            while (true) {
+                kotlinx.coroutines.delay(com.iptv.app.premium.LicenseManager.POLL_INTERVAL_MS)
+                runCatching { licenseManager.refresh(force = true) }
+            }
+        }
     }
 
     override fun onResume() {
         super.onResume()
         com.iptv.app.diag.DiagLog.i("Tela: onResume")
-        // Volta ao app (TV que fica dias ligada): revalida o Premium a cada 6 h no máximo.
-        lifecycleScope.launch { runCatching { licenseManager.refresh() } }
     }
 
     override fun onPause() {
@@ -170,6 +181,8 @@ class MainActivity : ComponentActivity() {
 
     override fun onStop() {
         super.onStop()
+        licensePoll?.cancel()
+        licensePoll = null
         com.iptv.app.diag.DiagLog.i(
             "Tela: onStop (finishing=$isFinishing, áudio em 2º plano=$keepAudioInBackground, " +
                 "tocando=${playbackHolder.player?.isPlaying})"

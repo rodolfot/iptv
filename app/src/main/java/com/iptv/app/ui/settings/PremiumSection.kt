@@ -136,6 +136,13 @@ fun PremiumSettingsContent(
             PremiumBenefitsList(included = { state.has(it) })
             return@Column
         }
+        if (state.needsOnlineCheck) {
+            Text(
+                stringResource(R.string.premium_needs_online),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.error
+            )
+        }
         if (showOffer) {
             Text(
                 stringResource(R.string.premium_status_free),
