@@ -22,4 +22,13 @@ class LicenseLeaseTest {
 
     @Test fun `relogio atrasado de proposito nao estende o prazo`() =
         assertFalse(LicenseManager.leaseValid(confirmed - 2 * 60 * 60_000L, confirmed))
+
+    @Test fun `chave apagada no portal suspende`() =
+        assertTrue(LicenseManager.isDeletedKey(404, "{\"error\":\"unknown\"}"))
+
+    @Test fun `404 sem o corpo do portal nao suspende`() {
+        assertFalse(LicenseManager.isDeletedKey(404, "<html>Not Found</html>"))
+        assertFalse(LicenseManager.isDeletedKey(404, null))
+        assertFalse(LicenseManager.isDeletedKey(500, "{\"error\":\"unknown\"}"))
+    }
 }

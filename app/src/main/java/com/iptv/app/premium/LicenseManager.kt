@@ -206,7 +206,9 @@ class LicenseManager @Inject constructor(
         runCatching {
             http.newCall(request).execute().use { resp ->
                 when {
-                    resp.code == 410 -> {
+                    // 410 recusada · 404 {"error":"unknown"}: chave apagada no portal.
+                    // (404 sem esse corpo = portal sem a rota: não suspende.)
+                    resp.code == 410 || isDeletedKey(resp.code, resp.body?.string()) -> {
                         Log.i(TAG, "Licença recusada pelo servidor — Premium suspenso")
                         prefs.edit().putBoolean(KEY_SUSPENDED, true).apply()
                         _state.value = evaluate()
@@ -220,7 +222,7 @@ class LicenseManager @Inject constructor(
                             _state.value = evaluate()
                         }
                     }
-                    // 404 (chave desconhecida), 429, 5xx: nada muda — mas o prazo
+                    // 404 sem a rota, 429, 5xx: nada muda — mas o prazo
                     // sem confirmação continua correndo (reavaliado abaixo).
                     else -> _state.value = evaluate()
                 }
@@ -289,6 +291,12 @@ class LicenseManager @Inject constructor(
          * Premium vale se o servidor confirmou há no máximo [OFFLINE_GRACE_MS].
          * Confirmação "no futuro" (relógio atrasado de propósito) também vence.
          */
+        /** Resposta do portal para chave inexistente (apagada no painel). */
+        fun isDeletedKey(code: Int, body: String?): Boolean =
+            code == 404 && body != null && UNKNOWN_KEY_BODY.containsMatchIn(body)
+
+        private val UNKNOWN_KEY_BODY = Regex(""""error"\s*:\s*"unknown"""")
+
         fun leaseValid(now: Long, confirmedAt: Long): Boolean =
             now - confirmedAt <= OFFLINE_GRACE_MS && confirmedAt - now <= CLOCK_SKEW_MS
 
