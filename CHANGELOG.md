@@ -6,6 +6,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Added
+
+- **Premium revalidado no servidor**: ao abrir o app (e a cada 6 h com ele aberto) a chave é conferida no portal. Revogada, vencida ou desvinculada, o Premium fica suspenso; se a chave voltar a valer, ele volta sozinho, sem redigitar. Sem internet ou com o portal fora do ar, nada muda. Mudanças de plano chegam sem reativar. Requer o portal com `/api/license/v1/refresh`.
+
 ### Changed
 
 - **Nome "Tarta TV" em todos os textos** e nos 6 idiomas: nome embaixo do ícone, canal na tela inicial da TV, "Sobre", boas-vindas, saída e avisos (antes "TartaTV").

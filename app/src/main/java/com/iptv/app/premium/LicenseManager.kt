@@ -101,6 +101,10 @@ class LicenseManager @Inject constructor(
     @Volatile
     private var loaded = false
     private val loadLock = Mutex()
+    private val refreshLock = Mutex()
+    /** Última revalidação tentada (na memória: cada abertura do app confere uma vez). */
+    @Volatile
+    private var lastRefreshAttemptMs = 0L
 
     /** Carrega e revalida a licença salva. Idempotente; chamado no boot. */
     suspend fun load() = withContext(Dispatchers.IO) {
@@ -152,7 +156,7 @@ class LicenseManager @Inject constructor(
                 if (!LicenseToken.isValidFor(payload, deviceId, nowSeconds()) || payload.key != key) {
                     return@withContext ActivationResult.Failed("token não corresponde a este aparelho")
                 }
-                prefs.edit().putString(KEY_TOKEN, token).apply()
+                prefs.edit().putString(KEY_TOKEN, token).remove(KEY_SUSPENDED).apply()
                 _state.value = evaluate()
                 ActivationResult.Success
             }
@@ -162,9 +166,67 @@ class LicenseManager @Inject constructor(
         }
     }
 
+    /**
+     * Revalida a chave no servidor: revogada, vencida ou desvinculada no
+     * portal deixa de valer na próxima abertura do app (ou em até
+     * [REFRESH_INTERVAL_MS]), e mudanças de plano chegam sem reativar.
+     *
+     * Recusa (410) só **suspende**: o token fica guardado e o Premium volta
+     * sozinho se a chave voltar a valer (engano no portal, base restaurada),
+     * sem redigitar 16 caracteres no controle. Chave desconhecida (404),
+     * sem internet ou servidor fora do ar: nada muda.
+     */
+    suspend fun refresh(force: Boolean = false): Unit = withContext(Dispatchers.IO) {
+        // Boot e onResume chegam juntos: um pedido só.
+        refreshLock.withLock { refreshLocked(force) }
+    }
+
+    private fun refreshLocked(force: Boolean) {
+        val token = prefs.getString(KEY_TOKEN, null) ?: return
+        val pk = publicKey ?: return
+        if (BuildConfig.LICENSE_API_URL.isBlank()) return
+        val now = System.currentTimeMillis()
+        if (!force && lastRefreshAttemptMs != 0L && now - lastRefreshAttemptMs in 0 until REFRESH_INTERVAL_MS) return
+        lastRefreshAttemptMs = now
+        val payload = LicenseToken.verify(token, pk) ?: return
+        val deviceId = deviceId()
+        val body = JSONObject().put("key", payload.key).put("deviceId", deviceId).toString()
+        val request = Request.Builder()
+            .url(BuildConfig.LICENSE_API_URL.trimEnd('/') + "/v1/refresh")
+            .post(body.toRequestBody("application/json".toMediaType()))
+            .build()
+        runCatching {
+            http.newCall(request).execute().use { resp ->
+                when {
+                    resp.code == 410 -> {
+                        Log.i(TAG, "Licença recusada pelo servidor — Premium suspenso")
+                        prefs.edit().putBoolean(KEY_SUSPENDED, true).apply()
+                        _state.value = evaluate()
+                    }
+                    resp.isSuccessful -> {
+                        val fresh = JSONObject(resp.body?.string().orEmpty()).optString("token")
+                        val p = LicenseToken.verify(fresh, pk)
+                        if (p != null && LicenseToken.isValidFor(p, deviceId, nowSeconds()) && p.key == payload.key) {
+                            prefs.edit().putString(KEY_TOKEN, fresh).remove(KEY_SUSPENDED).apply()
+                            _state.value = evaluate()
+                        }
+                    }
+                    // 404 = chave desconhecida ou servidor sem a rota: confere em 6 h.
+                    resp.code == 404 -> Unit
+                    // 429/5xx: tenta de novo na próxima volta ao app, depois de 5 min.
+                    else -> lastRefreshAttemptMs = now - REFRESH_INTERVAL_MS + RETRY_AFTER_FAILURE_MS
+                }
+            }
+        }.onFailure {
+            Log.d(TAG, "Revalidação adiada: ${it.javaClass.simpleName}")
+            // Sem rede: tenta de novo na próxima volta ao app, sem esperar 6 h.
+            lastRefreshAttemptMs = now - REFRESH_INTERVAL_MS + RETRY_AFTER_FAILURE_MS
+        }
+    }
+
     /** Remove a licença deste aparelho (volta para a versão gratuita). */
     suspend fun deactivateLocally() = withContext(Dispatchers.IO) {
-        prefs.edit().remove(KEY_TOKEN).apply()
+        prefs.edit().remove(KEY_TOKEN).remove(KEY_SUSPENDED).apply()
         _state.value = evaluate()
     }
 
@@ -187,6 +249,8 @@ class LicenseManager @Inject constructor(
             prefs.edit().remove(KEY_TOKEN).apply()
             return LicenseState(deviceId, premium = false)
         }
+        // Recusada na revalidação: gratuita até o servidor voltar a aceitar.
+        if (prefs.getBoolean(KEY_SUSPENDED, false)) return LicenseState(deviceId, premium = false)
         return LicenseState(
             deviceId = deviceId,
             premium = true,
@@ -203,5 +267,10 @@ class LicenseManager @Inject constructor(
         const val FILE_NAME = "tartatv_license"
         const val KEY_TOKEN = "license_token_v1"
         const val KEY_DEVICE_ID = "device_id_v1"
+        const val KEY_SUSPENDED = "license_suspended_v1"
+        /** Revalidação ao abrir o app e, com ele aberto, no máximo a cada 6 h. */
+        const val REFRESH_INTERVAL_MS = 6 * 60 * 60 * 1000L
+        /** Falha de rede: nova tentativa na volta ao app depois de 5 min. */
+        const val RETRY_AFTER_FAILURE_MS = 5 * 60 * 1000L
     }
 }

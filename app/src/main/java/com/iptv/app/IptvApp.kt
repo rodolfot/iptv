@@ -122,6 +122,8 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
         appScope.launch {
             // Revalida a licença Premium offline logo no boot (#29).
             runCatching { license.load() }
+            // ...e confere no servidor se a chave segue valendo (revogação, plano).
+            runCatching { license.refresh() }
             val s = settings.flow.first()
             CatalogRefreshWorker.schedule(this@IptvApp, s.refreshInterval)
             ResumeReminderWorker.schedule(this@IptvApp)

@@ -153,6 +153,8 @@ class MainActivity : ComponentActivity() {
     override fun onResume() {
         super.onResume()
         com.iptv.app.diag.DiagLog.i("Tela: onResume")
+        // Volta ao app (TV que fica dias ligada): revalida o Premium a cada 6 h no máximo.
+        lifecycleScope.launch { runCatching { licenseManager.refresh() } }
     }
 
     override fun onPause() {
