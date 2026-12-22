@@ -6,6 +6,17 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [4.2.1] — 2026-12-21
+
+### Changed
+
+- **Aparência Clássica com a marca nova**: mantém as cores azul-marinho e turquesa, mas o logo passa a ser o "TV" da identidade atual, em turquesa, com as mesmas animações das outras aparências. A marca antiga (o "T" em gradiente) fica guardada no código como versão legada.
+- **Nome escrito "Tarta TV"** em todas as aparências (abertura, carregamento e login), no lugar de "tarta tv".
+
+### Fixed
+
+- **Carregamento do filme com dois indicadores**: por trás do carregamento com a marca aparecia também o indicador pequeno padrão do player. Agora aparece um só, e o texto diz "Carregando…" (antes dizia "Conectando ao canal…" também em filmes e episódios).
+
 ## [4.2.0] — 2026-12-21
 
 ### Added

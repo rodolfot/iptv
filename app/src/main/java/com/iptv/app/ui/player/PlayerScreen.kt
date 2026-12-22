@@ -1490,6 +1490,14 @@ fun PlayerScreen(
             modifier = Modifier.fillMaxSize(),
             factory = { playerView }
         )
+        // Com o carregamento da marca ou a reconexão na tela, o indicador
+        // padrão do PlayerView aparecia pequeno por trás: só um de cada vez.
+        val brandOverlay = (isInitialBuffering && playbackError == null) || isReconnecting
+        LaunchedEffect(brandOverlay) {
+            playerView.setShowBuffering(
+                if (brandOverlay) PlayerView.SHOW_BUFFERING_NEVER else PlayerView.SHOW_BUFFERING_WHEN_PLAYING
+            )
+        }
         activeExternalSubtitle?.let {
             ExternalSubtitleOverlay(
                 player = exo,
@@ -1735,7 +1743,10 @@ fun PlayerScreen(
                     // pra conectar e o usuário ficava encarando tela preta
                     // achando que o app travou.
                     Text(
-                        androidx.compose.ui.res.stringResource(com.iptv.app.R.string.player_connecting),
+                        // Filme/episódio não é canal: "Carregando…".
+                        androidx.compose.ui.res.stringResource(
+                            if (state.isLive) com.iptv.app.R.string.player_connecting else com.iptv.app.R.string.loading
+                        ),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         modifier = Modifier.padding(top = 16.dp)

@@ -30,9 +30,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.iptv.app.ui.theme.AppThemeId
 import com.iptv.app.ui.theme.LocalAppPalette
-import com.iptv.app.ui.theme.LocalAppTheme
 
 /**
  * Identidade visual (#53): "TV" num traço só, amarelo sobre índigo. A mesma
@@ -42,13 +40,13 @@ import com.iptv.app.ui.theme.LocalAppTheme
 object Brand {
     val Yellow = Color(0xFFFFC42E)
     val Ink = Color(0xFF1D1638)
-    const val WORDMARK = "tarta tv"
+    /** Nome do produto como é escrito em todas as aparências. */
+    const val WORDMARK = "Tarta TV"
 
-    /** Marca da aparência Clássica (4.0, #30). */
-    val ClassicTeal = Color(0xFF34D1B6)
-    val ClassicSky = Color(0xFF5BC3F5)
-    val ClassicViolet = Color(0xFFA67BEB)
-    const val CLASSIC_WORDMARK = "Tarta TV"
+    /** Cores da marca legada da 4.0 (#30), só para [LegacyTartaMark]. */
+    val LegacyTeal = Color(0xFF34D1B6)
+    val LegacySky = Color(0xFF5BC3F5)
+    val LegacyViolet = Color(0xFFA67BEB)
 }
 
 /** Cor do traço da marca na aparência em uso (#55). */
@@ -56,11 +54,10 @@ object Brand {
 @ReadOnlyComposable
 fun brandColor(): Color = LocalAppPalette.current.mark
 
-/** Nome escrito na aparência em uso: a Clássica volta ao "Tarta TV" de antes. */
+/** Nome escrito do produto ("Tarta TV"), igual em todas as aparências. */
 @Composable
 @ReadOnlyComposable
-fun brandWordmark(): String =
-    if (LocalAppTheme.current == AppThemeId.CLASSIC) Brand.CLASSIC_WORDMARK else Brand.WORDMARK
+fun brandWordmark(): String = Brand.WORDMARK
 
 private fun Path.polygon(scale: Float, vararg pts: Float) {
     moveTo(pts[0] * scale, pts[1] * scale)
@@ -73,10 +70,11 @@ private fun Path.polygon(scale: Float, vararg pts: Float) {
 }
 
 /**
- * Marca da aparência Clássica: o "T" em gradiente turquesa → azul → violeta
- * da 4.0 (#30), recuperado do histórico, num quadrado de [side] px.
+ * Versão legada da marca: o "T" em gradiente turquesa → azul → violeta da
+ * 4.0 (#30), num quadrado de [side] px. Fora de uso desde a 4.2.1 — todas as
+ * aparências, a Clássica inclusive, usam o "TV" da identidade nova (#53).
  */
-private fun DrawScope.drawClassicMark(side: Float, alpha: Float = 1f) {
+private fun DrawScope.drawLegacyMark(side: Float, alpha: Float = 1f) {
     val k = side / 100f
     val bar = Path().apply { polygon(k, 15f, 4f, 96f, 4f, 87f, 15f, 6f, 24f) }
     val stem = Path().apply {
@@ -88,10 +86,10 @@ private fun DrawScope.drawClassicMark(side: Float, alpha: Float = 1f) {
     }
     val round = Stroke(width = 3.5f * k, join = StrokeJoin.Round, cap = StrokeCap.Round)
     val barBrush = Brush.horizontalGradient(
-        listOf(Brand.ClassicTeal, Brand.ClassicSky), startX = 6f * k, endX = 96f * k
+        listOf(Brand.LegacyTeal, Brand.LegacySky), startX = 6f * k, endX = 96f * k
     )
     val stemBrush = Brush.verticalGradient(
-        listOf(Brand.ClassicSky, Color(0xFF7FA2F0), Brand.ClassicViolet), startY = 14f * k, endY = 96f * k
+        listOf(Brand.LegacySky, Color(0xFF7FA2F0), Brand.LegacyViolet), startY = 14f * k, endY = 96f * k
     )
     drawPath(bar, barBrush, alpha = alpha)
     drawPath(bar, barBrush, alpha = alpha, style = round)
@@ -139,10 +137,6 @@ private fun MarkCanvas(size: Dp, modifier: Modifier = Modifier, draw: DrawScope.
 /** Marca estática. */
 @Composable
 fun TartaLogoMark(size: Dp, modifier: Modifier = Modifier) {
-    if (LocalAppTheme.current == AppThemeId.CLASSIC) {
-        Canvas(modifier = modifier.size(size)) { drawClassicMark(this.size.minDimension) }
-        return
-    }
     val color = brandColor()
     MarkCanvas(size, modifier) { drawPath(it.full, color, style = it.stroke) }
 }
@@ -167,8 +161,7 @@ private fun animationsDisabled(): Boolean {
  */
 @Composable
 fun AnimatedTartaLogo(size: Dp, modifier: Modifier = Modifier) {
-    // Clássica: a marca em gradiente, parada (o brilho é do traço da nova).
-    if (animationsDisabled() || LocalAppTheme.current == AppThemeId.CLASSIC) {
+    if (animationsDisabled()) {
         TartaLogoMark(size, modifier)
         return
     }
@@ -208,18 +201,8 @@ fun BrandLoader(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(14.dp)
     ) {
-        val classic = LocalAppTheme.current == AppThemeId.CLASSIC
         if (animationsDisabled()) {
             TartaLogoMark(size)
-        } else if (classic) {
-            // Clássica: a marca pulsa (o traço da nova não existe nela).
-            val pulse = rememberInfiniteTransition(label = "brand-loader").animateFloat(
-                initialValue = 0.35f,
-                targetValue = 1f,
-                animationSpec = infiniteRepeatable(tween(900, easing = LinearEasing), RepeatMode.Reverse),
-                label = "brand-pulse"
-            )
-            Canvas(modifier = Modifier.size(size)) { drawClassicMark(this.size.minDimension, pulse.value) }
         } else {
             val color = brandColor()
             val phase = rememberInfiniteTransition(label = "brand-loader").animateFloat(
@@ -251,4 +234,10 @@ fun BrandLoader(
             )
         }
     }
+}
+
+/** Marca legada (4.0) estática, guardada como referência; não aparece no app. */
+@Composable
+fun LegacyTartaMark(size: Dp, modifier: Modifier = Modifier) {
+    Canvas(modifier = modifier.size(size)) { drawLegacyMark(this.size.minDimension) }
 }

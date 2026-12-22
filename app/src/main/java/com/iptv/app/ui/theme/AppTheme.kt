@@ -38,7 +38,7 @@ data class AppPalette(
     val textSecondary: Color,
     val border: Color,
     val borderVariant: Color,
-    /** Cor do traço da marca "TV" (a Clássica desenha a marca antiga). */
+    /** Cor do traço da marca "TV" (a mesma marca em todas as aparências). */
     val mark: Color
 )
 
@@ -60,7 +60,7 @@ object AppPalettes {
         primary = Color(0xFF00B7FF), onPrimary = Color(0xFF001620), primaryContainer = Color(0xFF003E5C),
         secondary = Color(0xFFFFB800), onSecondary = Color(0xFF1A1300), secondaryContainer = Color(0xFF2A3442),
         text = Color(0xFFF2F4F8), textSecondary = Color(0xFF9AA4B2),
-        border = Color(0x33FFFFFF), borderVariant = Color(0x22FFFFFF), mark = Color(0xFF5BC3F5)
+        border = Color(0x33FFFFFF), borderVariant = Color(0x22FFFFFF), mark = Color(0xFF00B7FF)
     )
 
     /** Preto, branco e amarelo forte: leitura de longe e baixa visão. */
