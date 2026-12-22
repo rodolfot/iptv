@@ -44,6 +44,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
@@ -102,7 +103,9 @@ class SettingsViewModel @Inject constructor(
     private val liveHistoryDao: LiveHistoryDao,
     private val repo: XtreamRepository,
     private val currentProfile: CurrentProfile,
-    @ApplicationContext private val appContext: Context
+    @ApplicationContext private val appContext: Context,
+    /** Formato preferido e escolhas de áudio por canal (#56). */
+    val audioChoices: com.iptv.app.ui.player.AudioChoiceStore
 ) : ViewModel() {
     private val _testing = MutableStateFlow(false)
     val testing = _testing.asStateFlow()
@@ -848,12 +851,49 @@ fun SettingsScreen(
                     modifier = SettingsField
                 )
             }
+        }
+
+        SettingsSection(title = stringResource(R.string.settings_audio_title)) {
+            // Áudio (#56): formato preferido do automático, passthrough e as
+            // escolhas guardadas por canal/filme/série.
+            val preferred by settingsVm.audioChoices.preferred.collectAsState()
+            val prefOptions = com.iptv.app.ui.player.AudioPreferredFormat.entries.map {
+                ComboOption(it, stringResource(it.label))
+            }
+            ComboColumn(label = stringResource(R.string.settings_audio_preferred)) {
+                ComboBox(
+                    selected = prefOptions.first { it.id == preferred },
+                    options = prefOptions,
+                    onSelect = { settingsVm.audioChoices.setPreferred(it.id) },
+                    modifier = SettingsField
+                )
+            }
+            Text(
+                stringResource(R.string.settings_audio_preferred_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             // Dolby Atmos / DTS: bitstream para o receiver ou PCM no aparelho.
             SettingsSwitchRow(
                 checked = s.audioPassthrough,
                 title = stringResource(R.string.settings_audio_passthrough),
                 hint = stringResource(R.string.settings_audio_passthrough_hint),
                 onToggle = { settingsVm.setAudioPassthrough(it) }
+            )
+            var saved by remember { mutableStateOf(settingsVm.audioChoices.count()) }
+            TouchableButton(
+                compact = true,
+                enabled = saved > 0,
+                onClick = {
+                    settingsVm.audioChoices.clearChoices()
+                    saved = 0
+                }
+            ) { Text(stringResource(R.string.settings_audio_clear)) }
+            Text(
+                if (saved > 0) pluralStringResource(R.plurals.settings_audio_saved, saved, saved)
+                else stringResource(R.string.settings_audio_none_saved),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
 
@@ -1155,6 +1195,7 @@ private val SETTINGS_SECTIONS = listOf(
     R.string.settings_display,
     R.string.theme_title,
     R.string.settings_player_advanced,
+    R.string.settings_audio_title,
     R.string.settings_lite_title,
     R.string.settings_catalog,
     R.string.settings_epg,

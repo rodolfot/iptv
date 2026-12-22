@@ -104,6 +104,34 @@ object AudioFormatSelector {
         }, REENABLE_DELAY_MS)
     }
 
+    /**
+     * Abertura de um conteúdo (#56): tira a escolha do anterior (o player é
+     * reaproveitado entre canais) e aplica a faixa [target] — guardada ou a
+     * melhor do automático. Só reconfigura o áudio quando algo muda.
+     */
+    fun applyOnOpen(player: Player, tracks: Tracks, target: AudioTrackAttrs?, pcm: Boolean) {
+        val hadOverride = player.trackSelectionParameters.overrides.keys.any { it.type == C.TRACK_TYPE_AUDIO }
+        val pcmChanged = AudioOutputOverride.forcePcm != pcm
+        val group = target?.let { tracks.groups.getOrNull(it.group) }
+        val needsTrack = group != null && !target.selected
+        if (!needsTrack && !pcmChanged && !hadOverride) return
+        val builder = player.trackSelectionParameters.buildUpon().clearOverridesOfType(C.TRACK_TYPE_AUDIO)
+        if (group != null && (needsTrack || hadOverride)) {
+            builder.setOverrideForType(TrackSelectionOverride(group.mediaTrackGroup, target.track))
+        }
+        if (!pcmChanged) {
+            player.trackSelectionParameters = builder.build()
+            return
+        }
+        AudioOutputOverride.forcePcm = pcm
+        player.trackSelectionParameters = builder.setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, true).build()
+        Handler(player.applicationLooper).postDelayed({
+            player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                .setTrackTypeDisabled(C.TRACK_TYPE_AUDIO, false)
+                .build()
+        }, REENABLE_DELAY_MS)
+    }
+
     private const val REENABLE_DELAY_MS = 150L
 }
 

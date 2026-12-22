@@ -550,4 +550,17 @@
     <string name="theme_neutral">Escuro neutro</string>
     <string name="theme_hint">Muda na hora as cores e a marca dentro do app. O ícone na tela inicial do aparelho continua o mesmo.</string>
     <string name="theme_fallback">A aparência %1$s é do Premium e voltou para a Nova. Ative o Premium para usá-la de novo.</string>
+    <string name="audio_pref_auto">Automático (o melhor que a saída aceita)</string>
+    <string name="audio_pref_stereo">Estéreo</string>
+    <string name="audio_pref_51">5.1</string>
+    <string name="audio_pref_71">7.1 / Atmos</string>
+    <string name="settings_audio_title">Áudio</string>
+    <string name="settings_audio_preferred">Formato preferido</string>
+    <string name="settings_audio_preferred_hint">No automático, cada canal, filme ou série abre na melhor faixa de áudio no mesmo idioma: Atmos > 7.1 > 5.1 > 2.1 > estéreo, até o formato escolhido aqui. O que você escolher no player fica guardado para aquele canal, filme ou série.</string>
+    <string name="settings_audio_clear">Limpar escolhas de áudio por canal</string>
+    <string name="settings_audio_none_saved">Nenhuma escolha de áudio guardada.</string>
+    <plurals name="settings_audio_saved">
+        <item quantity="one">%d escolha de áudio guardada.</item>
+        <item quantity="other">%d escolhas de áudio guardadas.</item>
+    </plurals>
 </resources>

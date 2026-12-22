@@ -548,4 +548,17 @@
     <string name="theme_neutral">Neutral dunkel</string>
     <string name="theme_hint">Ändert Farben und Logo in der App sofort. Das App-Symbol auf dem Startbildschirm bleibt gleich.</string>
     <string name="theme_fallback">Das Erscheinungsbild %1$s ist Premium; jetzt wird Neu verwendet. Aktiviere Premium, um es wieder zu nutzen.</string>
+    <string name="audio_pref_auto">Automatisch (das Beste, was der Ausgang kann)</string>
+    <string name="audio_pref_stereo">Stereo</string>
+    <string name="audio_pref_51">5.1</string>
+    <string name="audio_pref_71">7.1 / Atmos</string>
+    <string name="settings_audio_title">Audio</string>
+    <string name="settings_audio_preferred">Bevorzugtes Format</string>
+    <string name="settings_audio_preferred_hint">Automatisch startet jeder Sender, Film oder jede Serie mit der besten Tonspur in derselben Sprache: Atmos > 7.1 > 5.1 > 2.1 > Stereo, bis zum hier gewählten Format. Was du im Player wählst, wird für diesen Sender, Film oder diese Serie gespeichert.</string>
+    <string name="settings_audio_clear">Audio-Auswahl pro Sender löschen</string>
+    <string name="settings_audio_none_saved">Keine Audio-Auswahl gespeichert.</string>
+    <plurals name="settings_audio_saved">
+        <item quantity="one">%d Audio-Auswahl gespeichert.</item>
+        <item quantity="other">%d Audio-Auswahlen gespeichert.</item>
+    </plurals>
 </resources>

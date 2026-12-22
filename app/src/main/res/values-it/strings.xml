@@ -548,4 +548,18 @@
     <string name="theme_neutral">Scuro neutro</string>
     <string name="theme_hint">Cambia subito i colori e il logo nell\'app. L\'icona nella schermata iniziale del dispositivo resta la stessa.</string>
     <string name="theme_fallback">L\'aspetto %1$s è Premium ed è tornato al Nuovo. Attiva Premium per usarlo di nuovo.</string>
+    <string name="audio_pref_auto">Automatico (il meglio che l\'uscita supporta)</string>
+    <string name="audio_pref_stereo">Stereo</string>
+    <string name="audio_pref_51">5.1</string>
+    <string name="audio_pref_71">7.1 / Atmos</string>
+    <string name="settings_audio_title">Audio</string>
+    <string name="settings_audio_preferred">Formato preferito</string>
+    <string name="settings_audio_preferred_hint">In automatico, ogni canale, film o serie si apre con la migliore traccia audio nella stessa lingua: Atmos > 7.1 > 5.1 > 2.1 > stereo, fino al formato scelto qui. Ciò che scegli nel player viene ricordato per quel canale, film o serie.</string>
+    <string name="settings_audio_clear">Cancella le scelte audio per canale</string>
+    <string name="settings_audio_none_saved">Nessuna scelta audio salvata.</string>
+    <plurals name="settings_audio_saved">
+        <item quantity="one">%d scelta audio salvata.</item>
+        <item quantity="other">%d scelte audio salvate.</item>
+        <item quantity="many">%d scelte audio salvate.</item>
+    </plurals>
 </resources>

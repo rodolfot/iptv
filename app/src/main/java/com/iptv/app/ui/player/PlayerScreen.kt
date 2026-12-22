@@ -125,6 +125,18 @@ fun PlayableItem.subtitleKey(): String? = when {
     else -> null
 }
 
+/**
+ * Chave da escolha de áudio (#56): canal, filme ou série inteira (todos os
+ * episódios seguem a mesma escolha).
+ */
+fun PlayableItem.audioKey(liveStreamId: Int): String? = when {
+    movieId >= 0 -> "movie_$movieId"
+    !episodeId.isNullOrBlank() && seriesId >= 0 -> "series_$seriesId"
+    !episodeId.isNullOrBlank() -> "episode_$episodeId"
+    liveStreamId >= 0 -> "live_$liveStreamId"
+    else -> null
+}
+
 /** Item mínimo para navegação entre canais Ao Vivo via D-pad. */
 data class LiveNav(val streamId: Int, val name: String)
 
@@ -179,8 +191,24 @@ class PlayerViewModel @Inject constructor(
     val ads: com.iptv.app.ads.AdsManager,
     drivingMonitor: com.iptv.app.car.DrivingMonitor,
     private val subtitleStore: com.iptv.app.subtitle.SubtitleStore,
-    private val httpClient: okhttp3.OkHttpClient
+    private val httpClient: okhttp3.OkHttpClient,
+    private val audioChoices: AudioChoiceStore
 ) : ViewModel() {
+
+    // --- Áudio por canal/filme/série (#56) ----------------------------------
+
+    /** Formato de áudio preferido (Configurações → Áudio). */
+    fun audioPreferred(): AudioPreferredFormat = audioChoices.preferred.value
+
+    /** Escolha de áudio guardada para o conteúdo neste perfil, ou null. */
+    fun savedAudio(contentKey: String): SavedAudioChoice? =
+        audioChoices.load(currentProfile.id(), contentKey)
+
+    /** Guarda (ou apaga, com null = Automático) a escolha de áudio do conteúdo. */
+    fun saveAudio(contentKey: String, choice: SavedAudioChoice?) {
+        val profile = currentProfile.id()
+        viewModelScope.launch(kotlinx.coroutines.Dispatchers.IO) { audioChoices.save(profile, contentKey, choice) }
+    }
 
     /** Configurações observáveis pelo player (decoder, legenda, áudio-only…). */
     val settings = settingsStore.flow.stateIn(
@@ -602,6 +630,7 @@ fun PlayerScreen(
     // áudio aberto pelo painel de opções (engrenagem).
     var tracks by remember { mutableStateOf(Tracks.EMPTY) }
     var showTracks by remember { mutableStateOf(false) }
+    var tracksVersion by remember { mutableStateOf(0) }
     val drivingLocked by vm.drivingLocked.collectAsState()
     // Sessão retomada do mini-player (mesmos args, player vivo): não repete
     // o pre-roll. Lido antes do LaunchedEffect(args) atualizar o holder.
@@ -721,6 +750,57 @@ fun PlayerScreen(
             .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_VIDEO, videoOff)
             .build()
     }
+    // Áudio ao abrir cada canal/filme/episódio (#56): a escolha guardada para
+    // ele ou, sem ela, a melhor faixa que a saída aceita. Uma vez por conteúdo,
+    // nas primeiras faixas que chegam dele — depois disso quem manda é o usuário.
+    var audioAppliedFor by remember { mutableStateOf<String?>(null) }
+    LaunchedEffect(tracksVersion, state.liveStreamId, state.items) {
+        val idx = exo.currentMediaItemIndex
+        val item = state.items.getOrNull(idx) ?: return@LaunchedEffect
+        // Faixas de outro item (troca de canal ainda chegando): espera as certas.
+        if (exo.currentMediaItem?.localConfiguration?.uri?.toString() != item.url) return@LaunchedEffect
+        val key = item.audioKey(if (state.isLive) state.liveStreamId else -1) ?: return@LaunchedEffect
+        if (key == audioAppliedFor) return@LaunchedEffect
+        // Escolha do conteúdo anterior ainda presa no player (ele é reaproveitado
+        // e faixas iguais casam com a mesma escolha): solta primeiro e espera a
+        // seleção padrão deste conteúdo chegar no próximo evento de faixas.
+        val params = exo.trackSelectionParameters
+        if (params.overrides.keys.any { it.type == androidx.media3.common.C.TRACK_TYPE_AUDIO } ||
+            AudioOutputOverride.forcePcm
+        ) {
+            val pcmWas = AudioOutputOverride.forcePcm
+            AudioOutputOverride.forcePcm = false
+            exo.trackSelectionParameters = params.buildUpon()
+                .clearOverridesOfType(androidx.media3.common.C.TRACK_TYPE_AUDIO)
+                .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, pcmWas)
+                .build()
+            if (pcmWas) {
+                kotlinx.coroutines.delay(150)
+                exo.trackSelectionParameters = exo.trackSelectionParameters.buildUpon()
+                    .setTrackTypeDisabled(androidx.media3.common.C.TRACK_TYPE_AUDIO, false).build()
+            }
+            // A nova seleção sai na thread do player; se vier um evento de
+            // faixas antes, este bloco recomeça já sem a escolha antiga.
+            kotlinx.coroutines.delay(400)
+        }
+        // As faixas do player agora (o estado da tela pode estar um passo atrás).
+        val current = exo.currentTracks
+        val attrs = AudioAuto.attrs(context, current, passthrough)
+        if (attrs.isEmpty()) return@LaunchedEffect
+        audioAppliedFor = key
+        val saved = vm.savedAudio(key)
+        val target = saved?.let { AudioAuto.matchSaved(attrs, it) }
+            ?: AudioAuto.pickBest(attrs, vm.audioPreferred(), AudioAuto.outputMaxChannels(context))
+        android.util.Log.i("TartaAudio", "abrir $key: guardada=$saved escolhida=$target de ${attrs.size} faixas")
+        AudioFormatSelector.applyOnOpen(exo, current, target, pcm = saved?.pcm == true && target != null)
+    }
+    /** Guarda a escolha manual de áudio do conteúdo em tela (null = Automático). */
+    fun rememberAudioChoice(choice: SavedAudioChoice?) {
+        val item = state.items.getOrNull(exo.currentMediaItemIndex) ?: return
+        val key = item.audioKey(if (state.isLive) state.liveStreamId else -1) ?: return
+        audioAppliedFor = key
+        vm.saveAudio(key, choice)
+    }
     // Manter a CPU/Wi-Fi acordados durante streaming — sem isso, o sistema
     // adormece após ~10min com tela ativa e o playback para.
     DisposableEffect(exo) {
@@ -823,6 +903,9 @@ fun PlayerScreen(
 
             override fun onTracksChanged(newTracks: Tracks) {
                 tracks = newTracks
+                // Canais com as mesmas faixas geram Tracks "iguais": o contador
+                // garante que a escolha de áudio (#56) rode a cada troca.
+                tracksVersion++
             }
 
             override fun onPlayerError(error: PlaybackException) {
@@ -1551,6 +1634,18 @@ fun PlayerScreen(
                 current = AudioFormatSelector.current(tracks, exo),
                 onSelect = {
                     AudioFormatSelector.apply(exo, it)
+                    // Fica guardado para este canal/filme/série (#56).
+                    val selected = AudioAuto.attrs(context, tracks, passthrough).firstOrNull { t -> t.selected }
+                    rememberAudioChoice(
+                        when (it) {
+                            AudioFormatChoice.Auto -> null
+                            is AudioFormatChoice.Codec -> AudioAuto.attrsOf(
+                                0, it.trackIndex, it.group.getTrackFormat(it.trackIndex),
+                                supported = true, selected = true, bitstream = false
+                            ).let { t -> SavedAudioChoice.of(t) }
+                            AudioFormatChoice.Pcm -> selected?.let { t -> SavedAudioChoice.of(t, pcm = true) }
+                        }
+                    )
                     showAudioFormat = false
                 },
                 onDismiss = { showAudioFormat = false }
@@ -1579,6 +1674,11 @@ fun PlayerScreen(
             TrackPickerDialog(
                 player = exo,
                 tracks = tracks,
+                onAudioChosen = { f ->
+                    rememberAudioChoice(
+                        f?.let { SavedAudioChoice.of(AudioAuto.attrsOf(0, 0, it, supported = true, selected = true, bitstream = false)) }
+                    )
+                },
                 onDismiss = { showTracks = false }
             )
         }

@@ -45,6 +45,8 @@ import java.util.Locale
 fun TrackPickerDialog(
     player: ExoPlayer,
     tracks: Tracks,
+    /** Faixa de áudio escolhida (null = Automático), para guardar por conteúdo (#56). */
+    onAudioChosen: (Format?) -> Unit = {},
     onDismiss: () -> Unit
 ) {
     val groupsByType = remember(tracks) {
@@ -87,7 +89,8 @@ fun TrackPickerDialog(
                         player = player,
                         fallbackName = stringResource(R.string.player_audio),
                         formatLabel = ::audioLabel,
-                        firstFocus = firstFocus
+                        firstFocus = firstFocus,
+                        onChosen = onAudioChosen
                     )
                 }
                 groupsByType[C.TRACK_TYPE_TEXT]?.let { groups ->
@@ -132,7 +135,8 @@ private fun TrackSection(
     fallbackName: String,
     formatLabel: (Format) -> String?,
     offType: Int? = null,
-    firstFocus: FocusRequester? = null
+    firstFocus: FocusRequester? = null,
+    onChosen: (Format?) -> Unit = {}
 ) {
     val type = groups.first().type
     val anySelected = groups.any { it.isSelected }
@@ -148,6 +152,7 @@ private fun TrackSection(
             // "Automático" no áudio volta a seguir o idioma padrão do conteúdo.
             if (type == C.TRACK_TYPE_AUDIO) builder.setPreferredAudioLanguages()
             player.trackSelectionParameters = builder.build()
+            onChosen(null)
         }
     ) {
         Text(stringResource(if (offType != null) R.string.player_track_off else R.string.player_track_auto))
@@ -172,12 +177,11 @@ private fun TrackSection(
                     val builder = player.trackSelectionParameters.buildUpon()
                         .setTrackTypeDisabled(group.type, false)
                         .setOverrideForType(override)
-                    // Guarda o idioma escolhido como preferido: o próximo
-                    // episódio/canal já abre no mesmo idioma quando existir.
-                    if (group.type == C.TRACK_TYPE_AUDIO && !format.language.isNullOrBlank()) {
-                        builder.setPreferredAudioLanguage(format.language)
-                    }
+                    // A escolha de áudio fica guardada só para este canal,
+                    // filme ou série (#56) — antes virava o idioma preferido
+                    // de todos.
                     player.trackSelectionParameters = builder.build()
+                    onChosen(format)
                 }
             ) {
                 Text(name)

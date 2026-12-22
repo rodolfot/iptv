@@ -548,4 +548,17 @@
     <string name="theme_neutral">Neutral dark</string>
     <string name="theme_hint">Changes the colors and logo inside the app right away. The app icon on the device home screen stays the same.</string>
     <string name="theme_fallback">The %1$s look is Premium, so the New look is in use. Activate Premium to use it again.</string>
+    <string name="audio_pref_auto">Automatic (best the output supports)</string>
+    <string name="audio_pref_stereo">Stereo</string>
+    <string name="audio_pref_51">5.1</string>
+    <string name="audio_pref_71">7.1 / Atmos</string>
+    <string name="settings_audio_title">Audio</string>
+    <string name="settings_audio_preferred">Preferred format</string>
+    <string name="settings_audio_preferred_hint">On automatic, each channel, movie or series opens on the best audio track in the same language: Atmos > 7.1 > 5.1 > 2.1 > stereo, up to the format chosen here. What you pick in the player is remembered for that channel, movie or series.</string>
+    <string name="settings_audio_clear">Clear audio choices per channel</string>
+    <string name="settings_audio_none_saved">No audio choices saved.</string>
+    <plurals name="settings_audio_saved">
+        <item quantity="one">%d audio choice saved.</item>
+        <item quantity="other">%d audio choices saved.</item>
+    </plurals>
 </resources>
