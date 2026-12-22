@@ -339,7 +339,9 @@ fun SeriesSection(
     // TV/Tablet: pula o grid de categorias e abre direto a primeira.
     val isTvLike = dim.formFactor != com.iptv.app.ui.common.FormFactor.Phone
     LaunchedEffect(cats.items, isTvLike) {
-        if (isTvLike && selectedCat == null && cats.items.isNotEmpty()) {
+        // Também quando a selecionada sumiu (ocultada pelo usuário).
+        val gone = selectedCat != null && cats.items.none { it.id == selectedCat }
+        if (isTvLike && (selectedCat == null || gone) && cats.items.isNotEmpty()) {
             val first = cats.items.sortedForDisplay().firstOrNull() ?: cats.items.first()
             onSelectedCatChange(first.id)
             vm.loadSeries(first.id)

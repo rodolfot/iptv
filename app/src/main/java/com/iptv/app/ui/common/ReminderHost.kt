@@ -19,8 +19,11 @@ import androidx.core.app.NotificationManagerCompat
 import com.iptv.app.R
 import com.iptv.app.data.reminder.ProgramReminder
 import com.iptv.app.data.reminder.ProgramReminders
-import com.iptv.app.work.ProgramReminderWorker
+import com.iptv.app.work.ProgramReminderReceiver
 import kotlinx.coroutines.delay
+
+/** Lembretes do guia para as telas (guia de programação); null fora do app. */
+val LocalProgramReminders = androidx.compose.runtime.staticCompositionLocalOf<ProgramReminders?> { null }
 
 /**
  * Aviso na tela quando chega a hora de um programa lembrado no guia, por
@@ -41,7 +44,7 @@ fun ReminderHost(reminders: ProgramReminders, onWatch: (ProgramReminder) -> Unit
     fun consume() {
         reminders.consume(due.id)
         // Já avisado na tela: some a notificação, se tiver saído.
-        NotificationManagerCompat.from(context).cancel(ProgramReminderWorker.notificationId(due))
+        NotificationManagerCompat.from(context).cancel(ProgramReminderReceiver.notificationId(due))
     }
     val watchFocus = remember(due.id) { FocusRequester() }
     AlertDialog(

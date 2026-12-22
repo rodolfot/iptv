@@ -575,4 +575,5 @@
     <string name="category_hide">Masquer la catégorie</string>
     <string name="category_show_hidden">Afficher les catégories masquées (%1$d)</string>
     <string name="category_hint">Maintenez OK sur une catégorie pour l\'épingler ou la masquer</string>
+    <string name="guide_reminder_hint">Maintenez OK sur un programme à venir pour un rappel (🔔)</string>
 </resources>

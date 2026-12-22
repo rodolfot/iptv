@@ -574,4 +574,5 @@
     <string name="category_hide">Hide category</string>
     <string name="category_show_hidden">Show hidden categories (%1$d)</string>
     <string name="category_hint">Hold OK on a category to pin it or hide it</string>
+    <string name="guide_reminder_hint">Hold OK on an upcoming programme to be reminded (🔔)</string>
 </resources>

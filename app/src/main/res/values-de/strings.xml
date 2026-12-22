@@ -574,4 +574,5 @@
     <string name="category_hide">Kategorie ausblenden</string>
     <string name="category_show_hidden">Ausgeblendete Kategorien zeigen (%1$d)</string>
     <string name="category_hint">OK auf einer Kategorie gedrückt halten, um sie anzuheften oder auszublenden</string>
+    <string name="guide_reminder_hint">OK auf einer kommenden Sendung halten, um erinnert zu werden (🔔)</string>
 </resources>

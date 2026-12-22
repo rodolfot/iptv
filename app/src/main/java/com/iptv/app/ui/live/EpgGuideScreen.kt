@@ -3,6 +3,7 @@ package com.iptv.app.ui.live
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import com.iptv.app.ui.common.onHoldOk
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -86,6 +87,13 @@ fun LiveEpgGuideLayout(
     modifier: Modifier = Modifier
 ) {
     val guide by vm.epgGuide.collectAsState()
+    val reminders = com.iptv.app.ui.common.LocalProgramReminders.current
+    val reminderItems by (reminders?.items ?: kotlinx.coroutines.flow.MutableStateFlow(emptyList()))
+        .collectAsState()
+    val reminderIds = remember(reminderItems) { reminderItems.mapTo(HashSet()) { it.id } }
+    val snackbar = com.iptv.app.ui.common.LocalSnackbar.current
+    val reminderOnMsg = stringResource(R.string.reminder_set)
+    val reminderOffMsg = stringResource(R.string.reminder_removed)
     // Recarrega a EPG do guia sempre que a lista de canais muda (troca de
     // categoria ou primeira carga).
     LaunchedEffect(channels) { vm.loadEpgGuide(channels) }
@@ -130,7 +138,13 @@ fun LiveEpgGuideLayout(
                 onSelect = { onCategorySelected(it.id) },
                 modifier = Modifier.width(320.dp).focusRequester(comboFocus)
             )
-            Spacer(Modifier.weight(1f))
+            Text(
+                stringResource(R.string.guide_reminder_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                maxLines = 2,
+                modifier = Modifier.weight(1f)
+            )
             Text(
                 stringResource(R.string.guide_now_label, timeFmt.format(Date(now))),
                 style = MaterialTheme.typography.titleMedium,
@@ -191,7 +205,16 @@ fun LiveEpgGuideLayout(
                     timeFmt = timeFmt,
                     firstChannel = channel.id == channels.first().id,
                     firstFocus = firstFocus,
-                    onOpen = { onPlay(channel) }
+                    onOpen = { onPlay(channel) },
+                    reminderIds = reminderIds,
+                    onToggleReminder = reminders?.let { r ->
+                        { p: EpgProgrammeEntity ->
+                            val on = r.toggle(
+                                com.iptv.app.data.reminder.ProgramReminder(channel.id, channel.name, p.title, p.startMs, p.stopMs)
+                            )
+                            snackbar?.show(if (on) reminderOnMsg else reminderOffMsg)
+                        }
+                    }
                 )
             }
         }
@@ -210,7 +233,9 @@ private fun GuideChannelRow(
     timeFmt: SimpleDateFormat,
     firstChannel: Boolean,
     firstFocus: FocusRequester,
-    onOpen: () -> Unit
+    onOpen: () -> Unit,
+    reminderIds: Set<String> = emptySet(),
+    onToggleReminder: ((EpgProgrammeEntity) -> Unit)? = null
 ) {
     Row(modifier = Modifier.fillMaxWidth().height(RowHeight)) {
         // Célula de canal fixa (não rola horizontalmente). Focável e clicável:
@@ -288,13 +313,17 @@ private fun GuideChannelRow(
                         val startX = minutesToDp((startClamped - windowStart) / 60000f)
                         val blockW = minutesToDp((endClamped - startClamped) / 60000f)
                         val isNow = p.startMs <= now && p.stopMs > now
+                        val future = p.startMs > now
                         ProgrammeBlock(
                             title = p.title,
-                            timeText = timeFmt.format(Date(p.startMs)),
+                            timeText = (if ("${channel.id}_${p.startMs}" in reminderIds) "\uD83D\uDD14 " else "") +
+                                timeFmt.format(Date(p.startMs)),
                             startX = startX,
                             width = blockW,
                             isNow = isNow,
-                            onClick = onOpen
+                            onClick = onOpen,
+                            // Segurar OK num programa futuro: lembrete (🔔).
+                            onHold = if (future && onToggleReminder != null) ({ onToggleReminder(p) }) else null
                         )
                     }
                 }
@@ -312,7 +341,8 @@ private fun ProgrammeBlock(
     width: Dp,
     isNow: Boolean,
     modifier: Modifier = Modifier,
-    onClick: () -> Unit
+    onClick: () -> Unit,
+    onHold: (() -> Unit)? = null
 ) {
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(6.dp)
@@ -340,6 +370,7 @@ private fun ProgrammeBlock(
                 shape = shape
             )
             .onFocusChanged { focused = it.isFocused }
+            .then(if (onHold == null) Modifier else Modifier.onHoldOk(onHold))
             .clickable(onClick = onClick)
             .padding(horizontal = 6.dp, vertical = 4.dp)
     ) {

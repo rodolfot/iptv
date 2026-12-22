@@ -576,4 +576,5 @@
     <string name="category_hide">Ocultar categoria</string>
     <string name="category_show_hidden">Mostrar categorias ocultas (%1$d)</string>
     <string name="category_hint">Segure OK numa categoria para fixar no topo ou ocultar</string>
+    <string name="guide_reminder_hint">Segure OK num programa futuro para ser lembrado (🔔)</string>
 </resources>

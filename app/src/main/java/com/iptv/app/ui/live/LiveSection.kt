@@ -117,7 +117,9 @@ fun LiveSection(
     // Em phone segue mostrando o grid (não tem espaço para drawer).
     val isTvLike = dim.formFactor != com.iptv.app.ui.common.FormFactor.Phone
     LaunchedEffect(cats.items, isTvLike) {
-        if (isTvLike && selectedCat == null && cats.items.isNotEmpty()) {
+        // Também quando a selecionada sumiu (ocultada pelo usuário).
+        val gone = selectedCat != null && cats.items.none { it.id == selectedCat }
+        if (isTvLike && (selectedCat == null || gone) && cats.items.isNotEmpty()) {
             val first = cats.items.sortedForDisplay()
                 .firstOrNull { !it.isAdult || parental.isUnlocked() }
                 ?: cats.items.first()

@@ -575,4 +575,5 @@
     <string name="category_hide">Nascondi categoria</string>
     <string name="category_show_hidden">Mostra categorie nascoste (%1$d)</string>
     <string name="category_hint">Tieni premuto OK su una categoria per fissarla o nasconderla</string>
+    <string name="guide_reminder_hint">Tieni premuto OK su un programma futuro per un promemoria (🔔)</string>
 </resources>

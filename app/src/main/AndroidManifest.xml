@@ -7,6 +7,11 @@
     <uses-permission android:name="android.permission.WAKE_LOCK" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Lembretes do guia na hora certa: alarme exato (Android 12 pede o
+         SCHEDULE_EXACT_ALARM; do 13 em diante o USE_EXACT_ALARM, concedido na
+         instalação — o app não é distribuído pela Play). -->
+    <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" android:maxSdkVersion="32" />
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <!-- Auto-update: baixa e instala o APK de uma nova release sem passar
          por navegador/gerenciador de arquivos. -->
     <uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES" />
@@ -119,5 +124,9 @@
             android:name="androidx.activity.ComponentActivity"
             android:exported="false"
             android:theme="@style/Theme.Iptv" />
+        <!-- Lembretes do guia (EPG): alarme na hora do programa. -->
+        <receiver
+            android:name=".work.ProgramReminderReceiver"
+            android:exported="false" />
     </application>
 </manifest>

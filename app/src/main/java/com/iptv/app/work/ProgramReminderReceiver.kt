@@ -1,12 +1,10 @@
 package com.iptv.app.work
 
 import android.app.PendingIntent
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import android.net.Uri
-import androidx.hilt.work.HiltWorker
-import androidx.work.CoroutineWorker
-import androidx.work.WorkerParameters
 import com.iptv.app.MainActivity
 import com.iptv.app.R
 import com.iptv.app.data.reminder.ProgramReminder
@@ -15,33 +13,28 @@ import com.iptv.app.notify.NotificationChannels
 import com.iptv.app.notify.Notifications
 import com.iptv.app.ui.player.PlayerArgs
 import com.iptv.app.ui.player.PlayerKind
-import dagger.assisted.Assisted
-import dagger.assisted.AssistedInject
+import dagger.hilt.android.AndroidEntryPoint
+import javax.inject.Inject
 
 /**
  * Notificação de um lembrete do guia na hora do programa. Com o app aberto o
  * aviso na tela ([com.iptv.app.ui.common.ReminderHost]) já cobre: a
  * notificação fica para o app fechado (celular, central multimídia, painel da TV).
  */
-@HiltWorker
-class ProgramReminderWorker @AssistedInject constructor(
-    @Assisted appContext: Context,
-    @Assisted params: WorkerParameters,
-    private val reminders: ProgramReminders
-) : CoroutineWorker(appContext, params) {
+@AndroidEntryPoint
+class ProgramReminderReceiver : BroadcastReceiver() {
+    @Inject lateinit var reminders: ProgramReminders
 
-    override suspend fun doWork(): Result {
-        val id = inputData.getString(KEY_ID) ?: return Result.success()
-        val r = reminders.find(id) ?: return Result.success()
-        if (!r.isDue(System.currentTimeMillis())) return Result.success()
-        val ctx = applicationContext
+    override fun onReceive(context: Context, intent: Intent) {
+        val id = intent.getStringExtra(KEY_ID) ?: return
+        val r = reminders.find(id) ?: return
+        if (!r.isDue(System.currentTimeMillis())) return
         Notifications.show(
-            ctx, NotificationChannels.REMINDERS, notificationId(r),
-            ctx.getString(R.string.reminder_now_title, r.title),
-            ctx.getString(R.string.reminder_now_text, r.channelName),
-            contentIntent = watchIntent(ctx, r)
+            context, NotificationChannels.REMINDERS, notificationId(r),
+            context.getString(R.string.reminder_now_title, r.title),
+            context.getString(R.string.reminder_now_text, r.channelName),
+            contentIntent = watchIntent(context, r)
         )
-        return Result.success()
     }
 
     companion object {

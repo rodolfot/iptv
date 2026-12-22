@@ -25,6 +25,7 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
     @Inject lateinit var workerFactory: HiltWorkerFactory
     @Inject lateinit var settings: SettingsStore
     @Inject lateinit var license: com.iptv.app.premium.LicenseManager
+    @Inject lateinit var programReminders: com.iptv.app.data.reminder.ProgramReminders
     @Inject lateinit var syncScheduler: com.iptv.app.data.sync.SyncScheduler
 
     override val workManagerConfiguration: Configuration
@@ -123,6 +124,8 @@ class IptvApp : Application(), Configuration.Provider, coil.ImageLoaderFactory {
         appScope.launch {
             // Revalida a licença Premium offline logo no boot (#29).
             runCatching { license.load() }
+            // Lembretes do guia: alarmes não sobrevivem ao reinício do aparelho.
+            runCatching { programReminders.rescheduleAll() }
             // ...e confere no servidor se a chave segue valendo (revogação, plano).
             runCatching { license.refresh() }
             val s = settings.flow.first()

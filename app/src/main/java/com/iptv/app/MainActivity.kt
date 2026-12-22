@@ -245,7 +245,8 @@ class MainActivity : ComponentActivity() {
                     val controller = remember { SnackbarController(snackbarHostState, scope) }
                     CompositionLocalProvider(
                         LocalSnackbar provides controller,
-                        LocalPlaybackHolder provides playbackHolder
+                        LocalPlaybackHolder provides playbackHolder,
+                        com.iptv.app.ui.common.LocalProgramReminders provides programReminders
                     ) {
                         Box(modifier = Modifier.fillMaxSize()) {
                             AppNav(
@@ -255,7 +256,7 @@ class MainActivity : ComponentActivity() {
                             // Lembretes do guia: aviso na hora, em qualquer tela.
                             com.iptv.app.ui.common.ReminderHost(programReminders) {
                                 pendingRequest.value = ExternalRequest.Play(
-                                    com.iptv.app.work.ProgramReminderWorker.args(it)
+                                    com.iptv.app.work.ProgramReminderReceiver.args(it)
                                 )
                             }
                             SnackbarHost(
