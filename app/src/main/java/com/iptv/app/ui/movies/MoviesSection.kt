@@ -76,7 +76,7 @@ fun MoviesSection(
     val settings by vm.settingsFlow.collectAsState()
     val kidsAllowed by vm.kidsAllowedCategories.collectAsState()
     val kidsActive by vm.kidsMode.collectAsState()
-    val cats = when {
+    val kidsCats = when {
         // No Kids mode → show everything.
         !kidsActive -> rawCats
         // Kids mode with an explicit allowlist → show only those.
@@ -86,6 +86,9 @@ fun MoviesSection(
         // Kids mode without an allowlist configured → at least hide adult.
         else -> rawCats.copy(items = rawCats.items.filter { !it.isAdult })
     }
+    // Organização do usuário (#melhorias): ocultas fora, fixadas no topo.
+    val catLayout by com.iptv.app.ui.common.CategoryLayout.state.collectAsState()
+    val cats = remember(kidsCats, catLayout) { kidsCats.copy(items = catLayout.apply(kidsCats.items)) }
     val dim = rememberTvDim()
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
     var pendingMovie by remember { mutableStateOf<PlayerArgs?>(null) }

@@ -306,13 +306,16 @@ fun SeriesSection(
     val settings by vm.settingsFlow.collectAsState()
     val kidsAllowed by vm.kidsAllowedCategories.collectAsState()
     val kidsActive by vm.kidsMode.collectAsState()
-    val cats = when {
+    val kidsCats = when {
         !kidsActive -> rawCats
         kidsAllowed.isNotEmpty() -> rawCats.copy(
             items = rawCats.items.filter { "series:${it.id}" in kidsAllowed }
         )
         else -> rawCats.copy(items = rawCats.items.filter { !it.isAdult })
     }
+    // Organização do usuário (#melhorias): ocultas fora, fixadas no topo.
+    val catLayout by com.iptv.app.ui.common.CategoryLayout.state.collectAsState()
+    val cats = remember(kidsCats, catLayout) { kidsCats.copy(items = catLayout.apply(kidsCats.items)) }
     val dim = rememberTvDim()
     var openSeries by remember { mutableStateOf<Triple<Int, String, String?>?>(null) }
     var localFilter by rememberSaveable(selectedCat) { mutableStateOf("") }

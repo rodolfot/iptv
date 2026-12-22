@@ -569,4 +569,9 @@
     <string name="reminder_watch">Watch</string>
     <string name="reminder_dismiss">Close</string>
     <string name="notif_channel_reminders">Guide reminders</string>
+    <string name="category_pin">Pin to top</string>
+    <string name="category_unpin">Unpin</string>
+    <string name="category_hide">Hide category</string>
+    <string name="category_show_hidden">Show hidden categories (%1$d)</string>
+    <string name="category_hint">Hold OK on a category to pin it or hide it</string>
 </resources>

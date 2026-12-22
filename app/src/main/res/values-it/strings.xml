@@ -570,4 +570,9 @@
     <string name="reminder_watch">Guarda</string>
     <string name="reminder_dismiss">Chiudi</string>
     <string name="notif_channel_reminders">Promemoria della guida</string>
+    <string name="category_pin">Fissa in alto</string>
+    <string name="category_unpin">Sblocca</string>
+    <string name="category_hide">Nascondi categoria</string>
+    <string name="category_show_hidden">Mostra categorie nascoste (%1$d)</string>
+    <string name="category_hint">Tieni premuto OK su una categoria per fissarla o nasconderla</string>
 </resources>

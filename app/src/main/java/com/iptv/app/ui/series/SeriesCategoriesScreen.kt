@@ -211,6 +211,21 @@ private fun SeriesCategoriesDrawer(
     modifier: Modifier = Modifier
 ) {
     val listState = rememberLazyListState()
+    var optionsFor by remember { mutableStateOf<Category?>(null) }
+    var refocus by remember { mutableStateOf(0) }
+    optionsFor?.let { c ->
+        com.iptv.app.ui.common.CategoryOptionsDialog(c, pinned = c.pinRank != Int.MAX_VALUE) {
+            optionsFor = null
+            refocus++
+        }
+    }
+    // Fechou as opções: o foco volta para a gaveta (na categoria mexida ou,
+    // se ela sumiu, na selecionada), em vez de cair no menu de cima.
+    LaunchedEffect(refocus) {
+        if (refocus == 0) return@LaunchedEffect
+        kotlinx.coroutines.delay(120)
+        runCatching { memory.enterTarget(selectedId).requestFocus() }
+    }
     LaunchedEffect(selectedId) {
         val idx = categories.indexOfFirst { it.id == selectedId }
         if (idx >= 0) runCatching { listState.scrollToItem(idx) }
@@ -250,6 +265,8 @@ private fun SeriesCategoriesDrawer(
                     isAdult = cat.isAdult,
                     count = countByCategory[cat.id],
                     onClick = { onSelect(cat.id) },
+                    onLongClick = { optionsFor = cat },
+                    pinned = cat.pinRank != Int.MAX_VALUE,
                     modifier = Modifier
                         .focusMemoryItem(memory, cat.id)
                         .then(if (isSelected) Modifier.focusRequester(selectedRequester) else Modifier)

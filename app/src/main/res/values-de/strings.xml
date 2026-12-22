@@ -569,4 +569,9 @@
     <string name="reminder_watch">Ansehen</string>
     <string name="reminder_dismiss">Schließen</string>
     <string name="notif_channel_reminders">Programmerinnerungen</string>
+    <string name="category_pin">Oben anheften</string>
+    <string name="category_unpin">Lösen</string>
+    <string name="category_hide">Kategorie ausblenden</string>
+    <string name="category_show_hidden">Ausgeblendete Kategorien zeigen (%1$d)</string>
+    <string name="category_hint">OK auf einer Kategorie gedrückt halten, um sie anzuheften oder auszublenden</string>
 </resources>

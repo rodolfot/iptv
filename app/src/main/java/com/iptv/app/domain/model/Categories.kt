@@ -11,6 +11,8 @@ package com.iptv.app.domain.model
 fun List<Category>.sortedForDisplay(): List<Category> =
     sortedWith(
         compareBy(
+            // Fixadas pelo usuário primeiro, na ordem em que foram fixadas.
+            { it.pinRank },
             { it.isAdult },
             // Normaliza espaços múltiplos antes de comparar — alguns
             // provedores enviam "Canais |  Turquia" com dois espaços, o que

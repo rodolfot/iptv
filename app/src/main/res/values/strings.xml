@@ -571,4 +571,9 @@
     <string name="reminder_watch">Assistir</string>
     <string name="reminder_dismiss">Fechar</string>
     <string name="notif_channel_reminders">Lembretes do guia</string>
+    <string name="category_pin">Fixar no topo</string>
+    <string name="category_unpin">Desafixar</string>
+    <string name="category_hide">Ocultar categoria</string>
+    <string name="category_show_hidden">Mostrar categorias ocultas (%1$d)</string>
+    <string name="category_hint">Segure OK numa categoria para fixar no topo ou ocultar</string>
 </resources>

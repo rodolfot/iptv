@@ -570,4 +570,9 @@
     <string name="reminder_watch">Ver</string>
     <string name="reminder_dismiss">Cerrar</string>
     <string name="notif_channel_reminders">Recordatorios de la guía</string>
+    <string name="category_pin">Fijar arriba</string>
+    <string name="category_unpin">Desfijar</string>
+    <string name="category_hide">Ocultar categoría</string>
+    <string name="category_show_hidden">Mostrar categorías ocultas (%1$d)</string>
+    <string name="category_hint">Mantén OK en una categoría para fijarla u ocultarla</string>
 </resources>

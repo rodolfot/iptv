@@ -14,7 +14,9 @@ data class Category(
     val name: String,
     val parentId: Int = 0,
     val isAdult: Boolean = false,
-    val type: ContentType
+    val type: ContentType,
+    /** Posição entre as fixadas pelo usuário; [Int.MAX_VALUE] = não fixada. */
+    val pinRank: Int = Int.MAX_VALUE
 )
 
 data class LiveChannel(

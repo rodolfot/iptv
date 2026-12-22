@@ -570,4 +570,9 @@
     <string name="reminder_watch">Regarder</string>
     <string name="reminder_dismiss">Fermer</string>
     <string name="notif_channel_reminders">Rappels du guide</string>
+    <string name="category_pin">Épingler en haut</string>
+    <string name="category_unpin">Désépingler</string>
+    <string name="category_hide">Masquer la catégorie</string>
+    <string name="category_show_hidden">Afficher les catégories masquées (%1$d)</string>
+    <string name="category_hint">Maintenez OK sur une catégorie pour l\'épingler ou la masquer</string>
 </resources>

@@ -790,7 +790,21 @@ fun SettingsScreen(
                 TouchableButton(compact = true, onClick = { settingsVm.resetProgress() }) {
                     Text(stringResource(R.string.settings_reset_progress))
                 }
+                // Categorias ocultas pelo usuário (segurar OK na gaveta).
+                val catLayout by com.iptv.app.ui.common.CategoryLayout.state.collectAsState()
+                if (catLayout.hidden.isNotEmpty()) {
+                    TouchableButton(compact = true, onClick = {
+                        com.iptv.app.ui.common.CategoryLayout.showAll(refreshCtx)
+                    }) {
+                        Text(stringResource(R.string.category_show_hidden, catLayout.hidden.size))
+                    }
+                }
             }
+            Text(
+                stringResource(R.string.category_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
             workProgress?.let { p ->
                 val phaseLabel = when (p.phase) {
                     "categories" -> stringResource(R.string.refresh_phase_categories)

@@ -74,13 +74,16 @@ fun LiveSection(
     val kidsActive by vm.kidsMode.collectAsState()
     // Kids profile: prefer the parent's allowlist; otherwise at least hide
     // categories flagged as adult so toggling Kids isn't a no-op.
-    val cats = when {
+    val kidsCats = when {
         !kidsActive -> rawCats
         kidsAllowed.isNotEmpty() -> rawCats.copy(
             items = rawCats.items.filter { "live:${it.id}" in kidsAllowed }
         )
         else -> rawCats.copy(items = rawCats.items.filter { !it.isAdult })
     }
+    // Organização do usuário (#melhorias): ocultas fora, fixadas no topo.
+    val catLayout by com.iptv.app.ui.common.CategoryLayout.state.collectAsState()
+    val cats = remember(kidsCats, catLayout) { kidsCats.copy(items = catLayout.apply(kidsCats.items)) }
     val dim = rememberTvDim()
     var selectedCat by rememberSaveable { mutableStateOf<String?>(null) }
     var pendingCategory by remember { mutableStateOf<Category?>(null) }
