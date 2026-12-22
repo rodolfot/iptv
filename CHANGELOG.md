@@ -6,6 +6,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Changed
+
+- **Nome "Tarta TV" em todos os textos** e nos 6 idiomas: nome embaixo do ícone, canal na tela inicial da TV, "Sobre", boas-vindas, saída e avisos (antes "TartaTV").
+
 ## [4.2.1] — 2026-12-21
 
 ### Changed

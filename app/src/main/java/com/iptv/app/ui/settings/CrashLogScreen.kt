@@ -63,13 +63,13 @@ fun CrashLogScreen(onClose: () -> Unit) {
             if (contents.isNotBlank()) {
                 TouchableButton(onClick = {
                     val cm = context.getSystemService(Context.CLIPBOARD_SERVICE) as ClipboardManager
-                    cm.setPrimaryClip(ClipData.newPlainText("TartaTV crash log", contents))
+                    cm.setPrimaryClip(ClipData.newPlainText("Tarta TV crash log", contents))
                     snackbar?.show(copiedMsg)
                 }) { Text(stringResource(R.string.crash_log_copy)) }
                 TouchableButton(onClick = {
                     val intent = Intent(Intent.ACTION_SEND).apply {
                         type = "text/plain"
-                        putExtra(Intent.EXTRA_SUBJECT, "TartaTV crash log")
+                        putExtra(Intent.EXTRA_SUBJECT, "Tarta TV crash log")
                         putExtra(Intent.EXTRA_TEXT, contents)
                     }
                     runCatching {

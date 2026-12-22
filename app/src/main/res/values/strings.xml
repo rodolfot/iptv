@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">TartaTV</string>
+    <string name="app_name">Tarta TV</string>
 
     <!-- Login -->
     <string name="login_title">Conectar à sua lista</string>
-    <string name="login_brand">TartaTV</string>
+    <string name="login_brand">Tarta TV</string>
     <string name="login_host">URL do servidor (ex: http://bscx.one)</string>
     <string name="login_user">Usuário</string>
     <string name="login_pass">Senha</string>
@@ -277,8 +277,8 @@
     <string name="history_confirm">Apagar</string>
     <string name="history_cleared">Histórico apagado.</string>
     <string name="settings_about">Sobre</string>
-    <string name="settings_open_about">Sobre o TartaTV</string>
-    <string name="settings_open_about_with_version">Sobre o TartaTV — v%1$s</string>
+    <string name="settings_open_about">Sobre o Tarta TV</string>
+    <string name="settings_open_about_with_version">Sobre o Tarta TV — v%1$s</string>
 
     <!-- Player -->
     <string name="player_unsupported_title">Não foi possível reproduzir</string>
@@ -290,9 +290,9 @@
     <string name="player_live_stream_ended">O canal parou de transmitir. Tente novamente em instantes.</string>
 
     <!-- About / Legal -->
-    <string name="about_title">Sobre o TartaTV</string>
+    <string name="about_title">Sobre o Tarta TV</string>
     <string name="about_version">Versão %1$s</string>
-    <string name="about_intro">O TartaTV é um aplicativo player que reproduz listas IPTV no padrão Xtream Codes fornecidas pelo próprio usuário. Funciona como um leitor: conecta-se ao servidor cujas credenciais você inserir e exibe o conteúdo retornado.\n\nEle não distribui, não hospeda, não indexa nem comercializa qualquer conteúdo — não há catálogo embarcado nem lista pronta. Toda a exibição depende exclusivamente da lista que você cadastrar.\n\nRecursos: canais ao vivo com guia de programação (EPG), filmes e séries com sinopse e capa, continuar assistindo, favoritos, lista para ver depois, controle parental por PIN e múltiplos perfis. Tudo fica armazenado localmente no seu dispositivo, sem analytics. A versão gratuita pode exibir anúncios; a versão Premium não tem anúncios.</string>
+    <string name="about_intro">O Tarta TV é um aplicativo player que reproduz listas IPTV no padrão Xtream Codes fornecidas pelo próprio usuário. Funciona como um leitor: conecta-se ao servidor cujas credenciais você inserir e exibe o conteúdo retornado.\n\nEle não distribui, não hospeda, não indexa nem comercializa qualquer conteúdo — não há catálogo embarcado nem lista pronta. Toda a exibição depende exclusivamente da lista que você cadastrar.\n\nRecursos: canais ao vivo com guia de programação (EPG), filmes e séries com sinopse e capa, continuar assistindo, favoritos, lista para ver depois, controle parental por PIN e múltiplos perfis. Tudo fica armazenado localmente no seu dispositivo, sem analytics. A versão gratuita pode exibir anúncios; a versão Premium não tem anúncios.</string>
     <string name="about_terms">Termos de Uso</string>
     <string name="about_privacy">Política de Privacidade</string>
     <string name="about_open_source">Bibliotecas open source</string>
@@ -312,8 +312,8 @@
     <string name="onboarding_device_tv">Android TV / Smart TV</string>
     <string name="onboarding_device_tablet">Tablet</string>
     <string name="onboarding_device_phone">Celular</string>
-    <string name="onboarding_title">Bem-vindo ao TartaTV</string>
-    <string name="onboarding_message">O TartaTV é um player de listas IPTV no padrão Xtream Codes — ele apenas reproduz o conteúdo do servidor cujas credenciais você fornecer. Não há catálogo embarcado nem conteúdo próprio.\n\nSuas credenciais e preferências ficam apenas no seu dispositivo, em armazenamento criptografado — nunca são enviadas para nós. Não coletamos analytics nem rastreamos o que você assiste. A versão gratuita pode exibir anúncios; a versão Premium, sem anúncios, envia só a chave e o ID do aparelho ao servidor de licenças.\n\nAntes de continuar, leia os documentos abaixo. Para usar o aplicativo, você precisa concordar com os Termos de Uso e a Política de Privacidade.</string>
+    <string name="onboarding_title">Bem-vindo ao Tarta TV</string>
+    <string name="onboarding_message">O Tarta TV é um player de listas IPTV no padrão Xtream Codes — ele apenas reproduz o conteúdo do servidor cujas credenciais você fornecer. Não há catálogo embarcado nem conteúdo próprio.\n\nSuas credenciais e preferências ficam apenas no seu dispositivo, em armazenamento criptografado — nunca são enviadas para nós. Não coletamos analytics nem rastreamos o que você assiste. A versão gratuita pode exibir anúncios; a versão Premium, sem anúncios, envia só a chave e o ID do aparelho ao servidor de licenças.\n\nAntes de continuar, leia os documentos abaixo. Para usar o aplicativo, você precisa concordar com os Termos de Uso e a Política de Privacidade.</string>
     <string name="onboarding_read_terms">Ler Termos de Uso</string>
     <string name="onboarding_read_privacy">Ler Política de Privacidade</string>
     <string name="onboarding_accept">Concordo e quero continuar</string>
@@ -328,7 +328,7 @@
     <string name="update_downloading">Baixando atualização… %1$d%%</string>
     <string name="update_install_now">Atualizar agora</string>
     <string name="update_download_failed">Falha ao baixar a atualização.</string>
-    <string name="update_permission_needed">Ative \"Instalar apps desconhecidos\" para o TartaTV e tente de novo.</string>
+    <string name="update_permission_needed">Ative \"Instalar apps desconhecidos\" para o Tarta TV e tente de novo.</string>
     <string name="update_open_settings">Abrir configuração</string>
     <string name="notif_update_title">Atualização pronta para instalar</string>
     <string name="notif_update_text">Versão %1$s baixada. Toque para instalar.</string>
@@ -399,7 +399,7 @@
 
     <!-- Exit confirmation -->
     <string name="exit_title">Sair do aplicativo</string>
-    <string name="exit_message">Deseja realmente sair do TartaTV?</string>
+    <string name="exit_message">Deseja realmente sair do Tarta TV?</string>
     <string name="exit_yes">Sim</string>
     <string name="exit_no">Não</string>
 
