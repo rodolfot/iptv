@@ -116,7 +116,7 @@ fun V5SeriesDetail(
 ) {
     val p = LocalAppPalette.current
     val dim = rememberTvDim()
-    val phone = dim.formFactor == FormFactor.Phone
+    val phone = v5Compact()
     val lite = rememberLiteMode()
     val state by vm.state.collectAsState()
     val snackbar = LocalSnackbar.current
@@ -405,7 +405,7 @@ fun V5MovieDetail(
 ) {
     val p = LocalAppPalette.current
     val dim = rememberTvDim()
-    val phone = dim.formFactor == FormFactor.Phone
+    val phone = v5Compact()
     val lite = rememberLiteMode()
     val state by vm.state.collectAsState()
     val snackbar = LocalSnackbar.current

@@ -6,6 +6,15 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [5.0.1] — 2026-12-23
+
+### Fixed
+
+- **Início no celular deitado e no tablet** (modelo Novo): o destaque se ajusta à altura da tela, com os botões "Continuar" e "Detalhes" sempre visíveis e a primeira fileira aparecendo embaixo. Em telas baixas, a linha de informações e a sinopse ficam de fora.
+- **Destaque sem imagem** (modelo Novo): no lugar das iniciais soltas no meio do banner, fica só o fundo em degradê.
+- **Tablet em pé** (modelo Novo): Início, detalhe, busca e perfis usam o layout do celular (texto largo, episódios em lista), em vez da coluna estreita do layout de TV que cortava o botão "Detalhes".
+- **Barra inferior** (modelo Novo, celular e tablet): vai até a borda de baixo da tela, por trás da barra de gestos, sem faixa vazia embaixo.
+
 ## [5.0.0] — 2026-12-22
 
 ### Added

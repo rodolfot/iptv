@@ -317,3 +317,14 @@ fun v5Duration(ms: Long): String {
     val min = (ms / 60_000L).coerceAtLeast(1)
     return if (min >= 60) "${min / 60}h ${"%02d".format(min % 60)}" else "$min min"
 }
+
+/**
+ * Layout de celular: celular, ou tablet de toque em pé (tela estreita), onde o
+ * layout de TV deixaria a coluna de texto espremida.
+ */
+@Composable
+fun v5Compact(): Boolean {
+    val dim = com.iptv.app.ui.common.rememberTvDim()
+    return dim.formFactor == com.iptv.app.ui.common.FormFactor.Phone ||
+        (dim.useTouchUi && androidx.compose.ui.platform.LocalConfiguration.current.screenWidthDp < 700)
+}
