@@ -6,6 +6,8 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [5.0.0] — 2026-12-22
+
 ### Added
 
 - **Dois modelos de telas**: Configurações → Aparência → "Modelo de telas" escolhe entre **Novo** e **Legado** (as telas de antes, sem mudança). A troca vale na hora e é separada da paleta de cores. Quem atualiza entra no Novo e vê um aviso, uma vez só, de que pode voltar ao Legado; instalação nova não vê o aviso.
