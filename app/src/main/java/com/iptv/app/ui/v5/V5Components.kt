@@ -269,7 +269,12 @@ fun V5LiveCard(
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(Color(0xFFFF4D4D)))
                     Text(
-                        if (endsAt != null) "$channel · $endsAt" else channel,
+                        // Sem guia: "Ao Vivo" em cima e o canal embaixo, em vez do nome duas vezes.
+                        when {
+                            show == null -> androidx.compose.ui.res.stringResource(com.iptv.app.R.string.tab_live)
+                            endsAt != null -> "$channel · $endsAt"
+                            else -> channel
+                        },
                         color = p.textSecondary, style = MaterialTheme.typography.labelSmall,
                         maxLines = 1, overflow = TextOverflow.Ellipsis
                     )
