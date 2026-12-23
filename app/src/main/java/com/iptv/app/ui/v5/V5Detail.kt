@@ -164,13 +164,23 @@ fun V5SeriesDetail(
     }
     val allPosters = remember(d.episodesBySeason) { d.episodesBySeason.values.flatten().mapNotNull { it.poster?.takeIf(String::isNotBlank) } }
     val noEpisodeImages = rememberSharedPlaceholder("s" + d.seriesId, allPosters)
-    fun ep(e: Episode) = if (e.poster != null && (noEpisodeImages || e.poster in placeholderPosters)) e.copy(poster = null) else e
+    // Títulos genéricos do provedor ("S01E03", "Episódio 3") viram o nome real do episódio.
+    val needNames = remember(d.episodesBySeason) {
+        d.episodesBySeason.values.flatten().any { ArtworkResolver.isGenericEpisodeTitle(it.title, d.title) }
+    }
+    val realNames = rememberEpisodeNames("s" + d.seriesId, d.title, needNames)
+    fun ep(e: Episode): Episode {
+        val name = realNames["${e.seasonNumber}:${e.episodeNum}"]
+            ?.takeIf { ArtworkResolver.isGenericEpisodeTitle(e.title, d.title) }
+        val poster = if (e.poster != null && (noEpisodeImages || e.poster in placeholderPosters)) null else e.poster
+        return if (name == null && poster == e.poster) e else e.copy(title = name ?: e.title, poster = poster)
+    }
 
     fun play(e: Episode, startMs: Long = 0L) = onPlay(
         PlayerArgs(
             kind = PlayerKind.EPISODE,
             streamId = e.id.toIntOrNull() ?: 0,
-            title = e.title,
+            title = ep(e).title,
             containerExtension = e.containerExtension,
             seriesId = e.seriesId,
             seasonNumber = e.seasonNumber,
