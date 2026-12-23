@@ -256,7 +256,9 @@ class MainActivity : ComponentActivity() {
                     val snackbarHostState = remember { SnackbarHostState() }
                     val scope = rememberCoroutineScope()
                     val controller = remember { SnackbarController(snackbarHostState, scope) }
+                    val appLayout by com.iptv.app.ui.v5.LayoutStore.layout.collectAsState()
                     CompositionLocalProvider(
+                        com.iptv.app.ui.v5.LocalAppLayout provides appLayout,
                         LocalSnackbar provides controller,
                         LocalPlaybackHolder provides playbackHolder,
                         com.iptv.app.ui.common.LocalProgramReminders provides programReminders
@@ -299,7 +301,9 @@ data class RootState(
     /** Falso até o primeiro emit do DataStore. Sem isso, o NavHost arranca em
      *  "onboarding" com base no estado default e dá um flash da tela de
      *  boas-vindas antes do estado real chegar (termos já aceitos). */
-    val loaded: Boolean = false
+    val loaded: Boolean = false,
+    /** Perfis cadastrados: com 2 ou mais, o modelo Novo pergunta quem está assistindo. */
+    val profileCount: Int = 0
 )
 
 @HiltViewModel
@@ -322,7 +326,8 @@ class RootViewModel @Inject constructor(
                     v in com.iptv.app.premium.PremiumFeature.FREE_UI_SCALES ||
                         lic.has(com.iptv.app.premium.PremiumFeature.UI_SCALE)
                 } ?: 0,
-                loaded = true
+                loaded = true,
+                profileCount = it.profiles.size
             )
         }
         .stateIn(viewModelScope, SharingStarted.Eagerly, RootState())
@@ -400,8 +405,12 @@ private fun AppNavRoutes(
     homeRequest: HomeRequest?,
     onHomeRequestConsumed: () -> Unit
 ) {
+    val v5 = com.iptv.app.ui.v5.LocalAppLayout.current == com.iptv.app.ui.v5.AppLayout.NEW
     val start = when {
         !state.termsAccepted -> "onboarding"
+        // Modelo Novo: "Quem está assistindo?" na abertura, com 2 perfis ou mais.
+        state.loggedIn && v5 && state.profileCount >= 2 &&
+            !com.iptv.app.ui.v5.V5ProfilesViewModel.askedThisLaunch -> "profiles"
         state.loggedIn -> "home"
         else -> "login"
     }
@@ -418,6 +427,9 @@ private fun AppNavRoutes(
         }
         composable("login") {
             Box(safe) { LoginScreen(onLogged = {
+                // Instalação nova (ou novo login): já começa no Novo, sem o
+                // aviso de "dá para voltar ao Legado".
+                com.iptv.app.ui.v5.LayoutStore.dismissNotice(nav.context)
                 nav.navigate("home") {
                     popUpTo("login") { inclusive = true }
                 }
@@ -428,11 +440,24 @@ private fun AppNavRoutes(
                 request = homeRequest,
                 onRequestConsumed = onHomeRequestConsumed,
                 onPlay = { args -> nav.navigate(PlayerArgs.toRoute(args)) },
+                onSwitchProfile = if (v5) ({ nav.navigate("profiles") }) else null,
                 onLogout = {
                     nav.navigate("login") {
                         popUpTo("home") { inclusive = true }
                     }
                 }
+            ) }
+        }
+        composable("profiles") {
+            androidx.compose.runtime.SideEffect { com.iptv.app.ui.v5.V5ProfilesViewModel.askedThisLaunch = true }
+            val fromHome = nav.previousBackStackEntry?.destination?.route == "home"
+            Box(safe) { com.iptv.app.ui.v5.V5ProfilesScreen(
+                onDone = { changed ->
+                    if (changed) com.iptv.app.ui.v5.V5ProfilesViewModel.pendingRefresh = true
+                    if (fromHome) nav.popBackStack()
+                    else nav.navigate("home") { popUpTo("profiles") { inclusive = true } }
+                },
+                onBack = if (fromHome) ({ nav.popBackStack() }) else null
             ) }
         }
         composable(PlayerArgs.ROUTE) { backStack ->

@@ -125,8 +125,13 @@ fun HomeScreen(
     /** Aba, categoria ou busca pedida por voz ou deep link (#52). */
     request: com.iptv.app.voice.HomeRequest? = null,
     onRequestConsumed: () -> Unit = {},
+    /** Abre "Quem está assistindo?" (avatar do topo no modelo Novo). */
+    onSwitchProfile: (() -> Unit)? = null,
     vm: HomeViewModel = hiltViewModel()
 ) {
+    // Modelo de telas (5.0): Novo ou Legado. O Legado segue exatamente igual.
+    val v5 = com.iptv.app.ui.v5.LocalAppLayout.current == com.iptv.app.ui.v5.AppLayout.NEW
+    val v5Touch = com.iptv.app.ui.common.rememberTvDim().useTouchUi
     val kidsMode by vm.kidsMode.collectAsState()
     val headerBackController = remember { com.iptv.app.ui.common.HeaderBackController() }
     val visibleTabs = remember(kidsMode) {
@@ -207,6 +212,13 @@ fun HomeScreen(
     }
 
     LaunchedEffect(Unit) { vm.bootstrapCatalog() }
+    // Novo: trocou de perfil pelo avatar do topo → recarrega como o Legado faz.
+    LaunchedEffect(Unit) {
+        if (com.iptv.app.ui.v5.V5ProfilesViewModel.pendingRefresh) {
+            com.iptv.app.ui.v5.V5ProfilesViewModel.pendingRefresh = false
+            vm.refreshAll()
+        }
+    }
 
     if (initialLoading) {
         CatalogLoadingScreen(bootstrapProgress)
@@ -290,6 +302,7 @@ fun HomeScreen(
     ) {
     Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background)) {
         UpdatePromptHost()
+        if (v5) com.iptv.app.ui.v5.LayoutNoticeHost()
         // Filmes e séries chegando em segundo plano (#32): por cima do
         // conteúdo, no canto, sem ocupar espaço do menu.
         BackgroundCatalogChip(
@@ -323,7 +336,26 @@ fun HomeScreen(
                 sectionBack != null -> sectionBack
                 else -> null
             }
-            TopBar(
+            val selectTab: (String) -> Unit = {
+                openMovie = null
+                openChannel = null
+                openSeries = null
+                if (it != "movies") moviesLocalFilter = ""
+                selectedKey = it
+            }
+            // Novo: detalhe de filme/série em tela cheia, sem o topo.
+            val v5FullDetail = v5 && (openMovie != null || openSeries != null)
+            if (v5 && !v5FullDetail) {
+                V5Header(
+                    touch = v5Touch,
+                    visibleTabs = visibleTabs,
+                    selectedKey = selectedKey,
+                    onSelected = selectTab,
+                    onBack = headerBack,
+                    onSwitchProfile = onSwitchProfile
+                )
+            }
+            if (!v5) TopBar(
                 tabs = visibleTabs,
                 selectedKey = selectedKey,
                 onSelected = {
@@ -341,7 +373,27 @@ fun HomeScreen(
                 },
                 onBack = headerBack
             )
+            Box(Modifier.weight(1f)) {
             when {
+                v5 && openMovie != null -> com.iptv.app.ui.v5.V5MovieDetail(
+                    args = openMovie!!,
+                    onPlay = onPlay,
+                    onBack = { openMovie = null }
+                )
+                v5 && openSeries != null -> {
+                    val args = openSeries!!
+                    androidx.compose.runtime.key(args.id) {
+                        com.iptv.app.ui.v5.V5SeriesDetail(
+                            seriesId = args.id,
+                            title = args.title,
+                            coverUrl = args.cover,
+                            initialSeasonNumber = args.initialSeasonNumber,
+                            initialEpisodeId = args.initialEpisodeId,
+                            onBack = { openSeries = null },
+                            onPlay = onPlay
+                        )
+                    }
+                }
                 openMovie != null -> Column(Modifier.fillMaxSize()) {
                     Box(Modifier.weight(1f)) {
                         MovieDetailScreen(
@@ -385,7 +437,12 @@ fun HomeScreen(
                     )
                 }
                 else -> when (selectedKey) {
-                    "home" -> Column(Modifier.fillMaxSize()) {
+                    "home" -> if (v5) com.iptv.app.ui.v5.V5HomeScreen(
+                        onPlay = onPlay,
+                        onOpenMovie = handlePlay,
+                        onOpenSeries = { args -> openSeries = args },
+                        onNavigate = { key -> selectTab(key) }
+                    ) else Column(Modifier.fillMaxSize()) {
                         Box(Modifier.weight(1f)) {
                             ContinueWatchingScreen(
                                 onPlay = onPlay,
@@ -462,6 +519,14 @@ fun HomeScreen(
                     )
                     "settings" -> SettingsScreen(vm = vm, onLogout = onLogout)
                 }
+            }
+            }
+            if (v5 && v5Touch && !v5FullDetail) {
+                com.iptv.app.ui.v5.V5BottomBar(
+                    items = v5PhoneItems(visibleTabs),
+                    selectedKey = selectedKey,
+                    onSelected = selectTab
+                )
             }
         }
         // O chip de horário de hora em hora fica na raiz do app (AppNav), para
@@ -734,5 +799,65 @@ private fun PhoneTab(label: String, icon: ImageVector, selected: Boolean, onClic
             modifier = Modifier.size(16.dp)
         )
         Text(label, style = MaterialTheme.typography.labelLarge, color = fg)
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Modelo de telas Novo (5.0): topo e barra de baixo. O Legado usa TopBar acima.
+// ---------------------------------------------------------------------------
+
+/** Itens da barra de baixo do celular/central no Novo, respeitando o modo Kids. */
+private fun v5PhoneItems(visibleTabs: List<TabSpec>): List<com.iptv.app.ui.v5.V5PhoneItem> {
+    val keys = visibleTabs.map { it.key }.toSet()
+    return listOf(
+        com.iptv.app.ui.v5.V5PhoneItem(listOf("home"), com.iptv.app.R.string.tab_home, Icons.Filled.Home),
+        com.iptv.app.ui.v5.V5PhoneItem(listOf("live"), com.iptv.app.R.string.tab_live, Icons.Filled.LiveTv),
+        com.iptv.app.ui.v5.V5PhoneItem(listOf("movies", "series"), com.iptv.app.R.string.v5_movies_series, Icons.Filled.Movie),
+        com.iptv.app.ui.v5.V5PhoneItem(listOf("search"), com.iptv.app.R.string.tab_search, Icons.Filled.Search),
+        com.iptv.app.ui.v5.V5PhoneItem(listOf("favorites", "watchlist"), com.iptv.app.R.string.v5_my_list, Icons.Filled.Bookmark)
+    ).mapNotNull { item ->
+        val allowed = item.keys.filter { it in keys }
+        if (allowed.isEmpty()) null else item.copy(keys = allowed)
+    }
+}
+
+@Composable
+private fun V5Header(
+    touch: Boolean,
+    visibleTabs: List<TabSpec>,
+    selectedKey: String,
+    onSelected: (String) -> Unit,
+    onBack: (() -> Unit)?,
+    onSwitchProfile: (() -> Unit)?
+) {
+    val profilesVm: com.iptv.app.ui.v5.V5ProfilesViewModel = hiltViewModel()
+    val settings by profilesVm.state.collectAsState()
+    val profileName = profilesVm.active(settings)?.name
+    val hasSettings = visibleTabs.any { it.key == "settings" }
+    if (touch) {
+        com.iptv.app.ui.v5.V5PhoneTopBar(
+            onBack = onBack,
+            profileName = profileName,
+            onProfile = onSwitchProfile,
+            onSettings = if (hasSettings) ({ onSelected("settings") }) else null,
+            settingsSelected = selectedKey == "settings"
+        )
+        val keys = visibleTabs.map { it.key }.toSet()
+        val segments = when (selectedKey) {
+            "movies", "series" -> listOf("movies" to com.iptv.app.R.string.tab_movies, "series" to com.iptv.app.R.string.tab_series)
+            "favorites", "watchlist" -> listOf("favorites" to com.iptv.app.R.string.tab_favorites, "watchlist" to com.iptv.app.R.string.tab_watchlist)
+            else -> emptyList()
+        }.filter { it.first in keys }
+        com.iptv.app.ui.v5.V5Segments(segments, selectedKey, onSelected)
+    } else {
+        com.iptv.app.ui.v5.V5TopBar(
+            tabs = visibleTabs.map { com.iptv.app.ui.v5.V5Tab(it.key, it.label, it.icon) },
+            selectedKey = selectedKey,
+            onSelected = onSelected,
+            onBack = onBack,
+            profileName = profileName,
+            onProfile = onSwitchProfile,
+            showSettings = hasSettings
+        )
     }
 }

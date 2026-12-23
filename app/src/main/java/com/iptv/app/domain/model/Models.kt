@@ -70,7 +70,10 @@ data class Episode(
     val containerExtension: String?,
     val plot: String?,
     val durationSecs: Int?,
-    val poster: String?
+    val poster: String?,
+    /** Quando o provedor incluiu o episódio (epoch ms); null se não informou.
+     *  Usado pelo selo "Novo" do detalhe no modelo de telas Novo (5.0). */
+    val addedAtMs: Long? = null
 )
 
 private val ADULT_REGEX = Regex(
@@ -160,6 +163,7 @@ fun EpisodeDto.toModel(seriesId: Int, fallbackSeason: Int): Episode {
         containerExtension = containerExtension,
         plot = resolvedPlot,
         durationSecs = info?.durationSecs?.toDoubleOrNull()?.toInt(),
-        poster = resolvedPoster
+        poster = resolvedPoster,
+        addedAtMs = added?.toLongOrNull()?.takeIf { it > 0 }?.let { if (it < 100_000_000_000L) it * 1000 else it }
     )
 }

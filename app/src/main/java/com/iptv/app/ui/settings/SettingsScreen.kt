@@ -691,6 +691,7 @@ fun SettingsScreen(
 
         SettingsSection(title = stringResource(R.string.theme_title)) {
             AppearanceSettingsContent()
+            com.iptv.app.ui.v5.LayoutSettingsContent()
         }
 
         SettingsSection(title = stringResource(R.string.settings_lite_title)) {
