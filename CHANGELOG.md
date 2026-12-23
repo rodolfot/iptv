@@ -6,6 +6,10 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Cartão "Ao vivo agora" sem guia** (modelo Novo): mostra "Ao Vivo" em cima e o nome do canal embaixo, em vez do nome do canal duas vezes.
+
 ## [5.0.1] — 2026-12-23
 
 ### Fixed
