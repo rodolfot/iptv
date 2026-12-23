@@ -116,6 +116,10 @@ fun V5HomeScreen(
     val pad = dim.ScreenPadding
     val cardW: Dp = if (phone) 180.dp else 220.dp
 
+    // Destaque cabe na área visível (celular/tablet deitado tem pouca altura): sobra
+    // uma faixa para a primeira fileira aparecer embaixo.
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    val heroH = (maxHeight - 56.dp).coerceIn(190.dp, if (phone) 240.dp else 300.dp)
     Column(
         Modifier
             .fillMaxSize()
@@ -124,7 +128,7 @@ fun V5HomeScreen(
         verticalArrangement = Arrangement.spacedBy(if (phone) 16.dp else 20.dp)
     ) {
         if (!loaded) {
-            Box(Modifier.fillMaxWidth().height(if (phone) 220.dp else 300.dp).padding(horizontal = pad).clip(RoundedCornerShape(16.dp)).background(p.surface))
+            Box(Modifier.fillMaxWidth().height(heroH).padding(horizontal = pad).clip(RoundedCornerShape(16.dp)).background(p.surface))
             return@Column
         }
 
@@ -152,6 +156,7 @@ fun V5HomeScreen(
                     onSecondary = { onOpenSeries(SeriesOpenArgs(e.seriesId, e.title, e.coverUrl, e.lastSeasonNumber, e.lastEpisodeId)) },
                     focus = heroFocus,
                     phone = phone,
+                    height = heroH,
                     pad = pad
                 )
             }
@@ -179,10 +184,11 @@ fun V5HomeScreen(
                     onSecondary = { onOpenMovie(args) },
                     focus = heroFocus,
                     phone = phone,
+                    height = heroH,
                     pad = pad
                 )
             }
-            null -> V5Welcome(onNavigate, heroFocus, phone, pad)
+            null -> V5Welcome(onNavigate, heroFocus, phone, heroH, pad)
         }
 
         // ---------- Continuar assistindo ----------
@@ -292,6 +298,7 @@ fun V5HomeScreen(
             modifier = Modifier.padding(horizontal = pad)
         )
     }
+    }
 }
 
 @Composable
@@ -310,10 +317,11 @@ private fun V5Hero(
     onSecondary: () -> Unit,
     focus: FocusRequester,
     phone: Boolean,
+    height: Dp,
     pad: Dp
 ) {
     val p = LocalAppPalette.current
-    val height = if (phone) 240.dp else 300.dp
+    val short = height < 240.dp
     Box(
         Modifier
             .fillMaxWidth()
@@ -321,11 +329,11 @@ private fun V5Hero(
     ) {
         // Imagem à direita (pôster) ou de fundo (imagem larga), sumindo no fundo da tela.
         if (imageIsBackdrop || phone) {
-            V5Image(image, Modifier.fillMaxSize(), fallback = title)
+            V5Image(image, Modifier.fillMaxSize())
         } else {
             Row(Modifier.fillMaxSize()) {
                 Spacer(Modifier.weight(0.45f))
-                V5Image(image, Modifier.weight(0.55f).fillMaxHeight(), contentScale = ContentScale.Crop, fallback = title)
+                V5Image(image, Modifier.weight(0.55f).fillMaxHeight(), contentScale = ContentScale.Crop)
             }
         }
         Box(
@@ -349,10 +357,10 @@ private fun V5Hero(
                 style = (if (phone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium).copy(fontWeight = FontWeight.Bold),
                 maxLines = if (phone) 2 else 1, overflow = TextOverflow.Ellipsis
             )
-            if (meta.isNotEmpty()) {
+            if (meta.isNotEmpty() && !short) {
                 Text(meta.joinToString("  ·  "), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             }
-            if (!synopsis.isNullOrBlank() && !phone) {
+            if (!synopsis.isNullOrBlank() && !phone && !short) {
                 Text(synopsis, color = p.text.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (percent != null && percent in 1..99) V5Progress(percent, Modifier.width(220.dp))
@@ -365,12 +373,12 @@ private fun V5Hero(
 }
 
 @Composable
-private fun V5Welcome(onNavigate: (String) -> Unit, focus: FocusRequester, phone: Boolean, pad: Dp) {
+private fun V5Welcome(onNavigate: (String) -> Unit, focus: FocusRequester, phone: Boolean, height: Dp, pad: Dp) {
     val p = LocalAppPalette.current
     Box(
         Modifier
             .fillMaxWidth()
-            .height(if (phone) 240.dp else 300.dp)
+            .height(height)
             .background(Brush.horizontalGradient(listOf(p.background, p.primaryContainer.copy(alpha = 0.6f))))
     ) {
         Column(

@@ -6,6 +6,11 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Fixed
+
+- **Início no celular deitado e no tablet** (modelo Novo): o destaque se ajusta à altura da tela, com os botões "Continuar" e "Detalhes" sempre visíveis e a primeira fileira aparecendo embaixo. Em telas baixas, a linha de informações e a sinopse ficam de fora.
+- **Destaque sem imagem** (modelo Novo): no lugar das iniciais soltas no meio do banner, fica só o fundo em degradê.
+
 ## [5.0.0] — 2026-12-22
 
 ### Added
