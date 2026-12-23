@@ -644,4 +644,10 @@
     <string name="v5_voice_hint">Say: “watch the news” or “sports channel”</string>
     <string name="v5_search_tip">Type at least 2 letters. Channels, movies and series show up together.</string>
     <string name="v5_guide">Channel guide</string>
+    <string name="v5_car_moving">Driving: audio only</string>
+    <string name="v5_car_wheel_hint">Steering wheel: ⏮ ⏭ change channel · voice button says the name</string>
+    <string name="v5_car_talk">Speak</string>
+    <string name="v5_car_last">Last channel</string>
+    <string name="v5_car_play">Play</string>
+    <string name="v5_car_empty">Favorite channels in Live to have them here, one tap away.</string>
 </resources>

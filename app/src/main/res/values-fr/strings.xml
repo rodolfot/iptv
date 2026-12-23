@@ -645,4 +645,10 @@
     <string name="v5_voice_hint">Dites : « regarder les infos » ou « chaîne de sport »</string>
     <string name="v5_search_tip">Tapez au moins 2 lettres. Chaînes, films et séries apparaissent ensemble.</string>
     <string name="v5_guide">Guide des chaînes</string>
+    <string name="v5_car_moving">En mouvement : audio seul</string>
+    <string name="v5_car_wheel_hint">Volant : ⏮ ⏭ changent de chaîne · bouton vocal pour dire le nom</string>
+    <string name="v5_car_talk">Parler</string>
+    <string name="v5_car_last">Dernière chaîne</string>
+    <string name="v5_car_play">Lire</string>
+    <string name="v5_car_empty">Ajoutez des chaînes en favori dans Direct pour les avoir ici, en un geste.</string>
 </resources>

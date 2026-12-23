@@ -645,4 +645,10 @@
     <string name="v5_voice_hint">Di: “ver las noticias” o “canal de deportes”</string>
     <string name="v5_search_tip">Escribe al menos 2 letras. Canales, películas y series aparecen juntos.</string>
     <string name="v5_guide">Guía de canales</string>
+    <string name="v5_car_moving">En movimiento: solo audio</string>
+    <string name="v5_car_wheel_hint">Volante: ⏮ ⏭ cambian de canal · botón de voz dice el nombre</string>
+    <string name="v5_car_talk">Hablar</string>
+    <string name="v5_car_last">Último canal</string>
+    <string name="v5_car_play">Reproducir</string>
+    <string name="v5_car_empty">Marca canales como favoritos en En vivo para tenerlos aquí, a un toque.</string>
 </resources>

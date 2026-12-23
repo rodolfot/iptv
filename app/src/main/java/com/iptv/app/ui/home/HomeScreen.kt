@@ -132,6 +132,8 @@ fun HomeScreen(
     // Modelo de telas (5.0): Novo ou Legado. O Legado segue exatamente igual.
     val v5 = com.iptv.app.ui.v5.LocalAppLayout.current == com.iptv.app.ui.v5.AppLayout.NEW
     val v5Touch = com.iptv.app.ui.common.rememberTvDim().useTouchUi
+    // Central multimídia no modelo Novo: o Início vira o modo carro.
+    val v5Car = com.iptv.app.ui.common.rememberTvDim().deviceClass == com.iptv.app.ui.common.DeviceClass.AUTOMOTIVE
     val kidsMode by vm.kidsMode.collectAsState()
     val headerBackController = remember { com.iptv.app.ui.common.HeaderBackController() }
     val visibleTabs = remember(kidsMode) {
@@ -437,7 +439,8 @@ fun HomeScreen(
                     )
                 }
                 else -> when (selectedKey) {
-                    "home" -> if (v5) com.iptv.app.ui.v5.V5HomeScreen(
+                    "home" -> if (v5 && v5Car) com.iptv.app.ui.v5.V5CarHome(onPlay = onPlay)
+                    else if (v5) com.iptv.app.ui.v5.V5HomeScreen(
                         onPlay = onPlay,
                         onOpenMovie = handlePlay,
                         onOpenSeries = { args -> openSeries = args },

@@ -644,4 +644,10 @@
     <string name="v5_voice_hint">Sag: „Nachrichten ansehen“ oder „Sportsender“</string>
     <string name="v5_search_tip">Gib mindestens 2 Buchstaben ein. Sender, Filme und Serien erscheinen zusammen.</string>
     <string name="v5_guide">Senderführer</string>
+    <string name="v5_car_moving">Unterwegs: nur Audio</string>
+    <string name="v5_car_wheel_hint">Lenkrad: ⏮ ⏭ wechseln den Sender · Sprachtaste für den Namen</string>
+    <string name="v5_car_talk">Sprechen</string>
+    <string name="v5_car_last">Letzter Sender</string>
+    <string name="v5_car_play">Abspielen</string>
+    <string name="v5_car_empty">Markiere Sender unter Live als Favoriten, um sie hier mit einem Tipp zu haben.</string>
 </resources>

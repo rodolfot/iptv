@@ -72,8 +72,16 @@ class V5HomeViewModel @Inject constructor(
     private val xtream: XtreamRepository,
     private val currentProfile: CurrentProfile,
     private val guard: com.iptv.app.data.cache.ContentGuard,
+    drivingMonitor: com.iptv.app.car.DrivingMonitor,
     settings: SettingsStore
 ) : ViewModel() {
+    /** Modo carro: em movimento com "só áudio ao dirigir" ligado. */
+    val drivingLocked: StateFlow<Boolean> = settings.flow
+        .map { it.drivingAudioOnly }
+        .distinctUntilChanged()
+        .flatMapLatest { on -> if (on) drivingMonitor.isMoving() else kotlinx.coroutines.flow.flowOf(false) }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5_000), false)
+
     private val profileId = settings.flow.map { currentProfile.id() }.distinctUntilChanged()
 
     private val _liveNow = MutableStateFlow<List<V5LiveNow>>(emptyList())

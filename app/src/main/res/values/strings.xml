@@ -646,4 +646,10 @@
     <string name="v5_voice_hint">Diga: “assistir o jornal” ou “canal de esportes”</string>
     <string name="v5_search_tip">Digite pelo menos 2 letras. Canais, filmes e séries aparecem juntos.</string>
     <string name="v5_guide">Guia de canais</string>
+    <string name="v5_car_moving">Em movimento: só áudio</string>
+    <string name="v5_car_wheel_hint">Volante: ⏮ ⏭ trocam de canal · botão de voz fala o nome</string>
+    <string name="v5_car_talk">Falar</string>
+    <string name="v5_car_last">Último canal</string>
+    <string name="v5_car_play">Tocar</string>
+    <string name="v5_car_empty">Favorite canais no Ao Vivo para tê-los aqui, com um toque.</string>
 </resources>

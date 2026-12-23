@@ -645,4 +645,10 @@
     <string name="v5_voice_hint">Di\': “guarda il telegiornale” o “canale sportivo”</string>
     <string name="v5_search_tip">Digita almeno 2 lettere. Canali, film e serie compaiono insieme.</string>
     <string name="v5_guide">Guida canali</string>
+    <string name="v5_car_moving">In movimento: solo audio</string>
+    <string name="v5_car_wheel_hint">Volante: ⏮ ⏭ cambiano canale · tasto voce per dire il nome</string>
+    <string name="v5_car_talk">Parla</string>
+    <string name="v5_car_last">Ultimo canale</string>
+    <string name="v5_car_play">Riproduci</string>
+    <string name="v5_car_empty">Aggiungi canali ai preferiti in Live per averli qui, a portata di tocco.</string>
 </resources>
