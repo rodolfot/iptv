@@ -637,4 +637,11 @@
     <string name="v5_manage_profiles">Manage profiles</string>
     <string name="v5_kids_locked">Kids · PIN protected</string>
     <string name="v5_current_profile">In use</string>
+    <string name="v5_results_count">%d results</string>
+    <string name="v5_live_count">Live (%d)</string>
+    <string name="v5_vod_count">Series &amp; movies (%d)</string>
+    <string name="v5_suggestions">Suggestions</string>
+    <string name="v5_voice_hint">Say: “watch the news” or “sports channel”</string>
+    <string name="v5_search_tip">Type at least 2 letters. Channels, movies and series show up together.</string>
+    <string name="v5_guide">Channel guide</string>
 </resources>

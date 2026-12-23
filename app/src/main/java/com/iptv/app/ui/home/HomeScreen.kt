@@ -465,7 +465,15 @@ fun HomeScreen(
                             )
                         )
                     }
-                    "search" -> SearchScreen(
+                    "search" -> if (v5) com.iptv.app.ui.v5.V5SearchScreen(
+                        query = searchQuery,
+                        onQueryChange = { searchQuery = it },
+                        filter = searchFilter,
+                        onFilterChange = { searchFilter = it },
+                        onPlay = onPlay,
+                        onOpenMovie = handlePlay,
+                        onOpenSeries = { id, title, cover -> openSeries = SeriesOpenArgs(id, title, cover) }
+                    ) else SearchScreen(
                         onPlay = handlePlay,
                         onOpenSeries = { id, title, cover ->
                             openSeries = SeriesOpenArgs(id, title, cover)

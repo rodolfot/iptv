@@ -637,4 +637,11 @@
     <string name="v5_manage_profiles">Profile verwalten</string>
     <string name="v5_kids_locked">Kinder · mit PIN geschützt</string>
     <string name="v5_current_profile">Aktiv</string>
+    <string name="v5_results_count">%d Ergebnisse</string>
+    <string name="v5_live_count">Live (%d)</string>
+    <string name="v5_vod_count">Serien &amp; Filme (%d)</string>
+    <string name="v5_suggestions">Vorschläge</string>
+    <string name="v5_voice_hint">Sag: „Nachrichten ansehen“ oder „Sportsender“</string>
+    <string name="v5_search_tip">Gib mindestens 2 Buchstaben ein. Sender, Filme und Serien erscheinen zusammen.</string>
+    <string name="v5_guide">Senderführer</string>
 </resources>

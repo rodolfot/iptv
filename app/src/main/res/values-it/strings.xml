@@ -638,4 +638,11 @@
     <string name="v5_manage_profiles">Gestisci profili</string>
     <string name="v5_kids_locked">Bambini · protetto da PIN</string>
     <string name="v5_current_profile">In uso</string>
+    <string name="v5_results_count">%d risultati</string>
+    <string name="v5_live_count">Live (%d)</string>
+    <string name="v5_vod_count">Serie e film (%d)</string>
+    <string name="v5_suggestions">Suggerimenti</string>
+    <string name="v5_voice_hint">Di\': “guarda il telegiornale” o “canale sportivo”</string>
+    <string name="v5_search_tip">Digita almeno 2 lettere. Canali, film e serie compaiono insieme.</string>
+    <string name="v5_guide">Guida canali</string>
 </resources>

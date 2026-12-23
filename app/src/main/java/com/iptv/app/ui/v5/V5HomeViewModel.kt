@@ -71,6 +71,7 @@ class V5HomeViewModel @Inject constructor(
     private val epg: EpgRepository,
     private val xtream: XtreamRepository,
     private val currentProfile: CurrentProfile,
+    private val guard: com.iptv.app.data.cache.ContentGuard,
     settings: SettingsStore
 ) : ViewModel() {
     private val profileId = settings.flow.map { currentProfile.id() }.distinctUntilChanged()
@@ -94,7 +95,9 @@ class V5HomeViewModel @Inject constructor(
     /** Canais favoritos (para o modo carro e a fileira ao vivo). */
     val favoriteChannels: StateFlow<List<V5LiveNow>> = profileId.flatMapLatest { pid ->
         favoriteDao.observeByType(pid, ContentType.LIVE).map { list ->
-            list.map { V5LiveNow(it.itemId, it.name, it.logoUrl, it.categoryId) }
+            val rules = runCatching { guard.rules() }.getOrNull()
+            list.filter { rules?.isVisible(ContentType.LIVE, it.categoryId) != false }
+                .map { V5LiveNow(it.itemId, it.name, it.logoUrl, it.categoryId) }
         }
     }.stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
 
@@ -112,7 +115,10 @@ class V5HomeViewModel @Inject constructor(
                         .distinctBy { it.channelId }
                         .take(12)
                 }
-            }.collect { base ->
+            }.collect { raw ->
+                // Adulto trancado e o que o perfil infantil não libera ficam de fora.
+                val rules = runCatching { guard.rules() }.getOrNull()
+                val base = if (rules == null) raw else raw.filter { rules.isVisible(ContentType.LIVE, it.categoryId) }
                 _liveNow.value = base
                 fillEpg(base)
             }
