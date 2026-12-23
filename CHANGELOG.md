@@ -6,6 +6,12 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+## [5.1.0] — 2026-12-23
+
+### Added
+
+- **Nome real dos episódios** (modelo Novo): quando o provedor só dá "S01E03", "Episódio 3" e afins, o detalhe da série e o player mostram o nome do episódio buscado na internet (TVMaze, geralmente em inglês). Só usa a série encontrada se o nome bater; fica em cache.
+
 ## [5.0.2] — 2026-12-23
 
 ### Fixed

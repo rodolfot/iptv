@@ -67,6 +67,37 @@ class ArtworkResolver @Inject constructor(
             fromNet ?: frame("e_$episodeId", 180_000L) { repo.episodeStreamUrl(episodeId, ext) }
         }
 
+    /**
+     * Nomes reais dos episódios (TVMaze, normalmente em inglês), chave "temporada:número".
+     * Só usa a série do TVMaze se o nome bater com o do provedor. Guardado em cache;
+     * "não achou" espera [RETRY_MS] antes de tentar de novo.
+     */
+    suspend fun episodeNames(seriesTitle: String): Map<String, String> {
+        val key = "n:${norm(seriesTitle)}"
+        prefs.getString(key, null)?.let { v ->
+            if (v.isNotEmpty()) return parseNames(v)
+            if (System.currentTimeMillis() - prefs.getLong("$key#t", 0) < RETRY_MS) return emptyMap()
+        }
+        val json = runCatching {
+            val show = tvmazeShow(seriesTitle)?.takeIf { sameTitle(it.optString("name"), seriesTitle) }
+            val id = show?.optInt("id")?.takeIf { it > 0 } ?: return@runCatching null
+            val arr = JSONArray(getJson("https://api.tvmaze.com/shows/$id/episodes") ?: return@runCatching null)
+            val out = JSONObject()
+            for (i in 0 until arr.length()) {
+                val e = arr.getJSONObject(i)
+                val name = e.optString("name").trim()
+                if (name.isNotEmpty() && !isGenericEpisodeTitle(name, seriesTitle)) out.put("${e.optInt("season")}:${e.optInt("number")}", name)
+            }
+            out.takeIf { it.length() > 0 }?.toString()
+        }.getOrNull()
+        prefs.edit().putString(key, json.orEmpty()).putLong("$key#t", System.currentTimeMillis()).apply()
+        return json?.let(::parseNames).orEmpty()
+    }
+
+    private fun parseNames(v: String): Map<String, String> = runCatching {
+        val o = JSONObject(v); o.keys().asSequence().associateWith { o.getString(it) }
+    }.getOrDefault(emptyMap())
+
     suspend fun movie(title: String, year: String?, streamId: Int, ext: String?): String? = cached("m:$streamId") {
         val fromNet = runCatching {
             val url = "https://itunes.apple.com/search".toHttpUrl().newBuilder()
@@ -249,6 +280,22 @@ class ArtworkResolver @Inject constructor(
             return x.isNotEmpty() && y.isNotEmpty() && (x == y || x.startsWith(y) || y.startsWith(x))
         }
 
+        /**
+         * Título que não diz nada além do número: "S01E03", "1x03", "Episódio 3",
+         * "Ep. 3", vazio, ou isso com o nome da série na frente.
+         */
+        fun isGenericEpisodeTitle(title: String, seriesTitle: String): Boolean {
+            var t = norm(title).trim()
+            val series = norm(seriesTitle).trim()
+            if (series.isNotEmpty() && t.startsWith(series, ignoreCase = true)) t = t.substring(series.length)
+            t = t.trim(' ', '-', '–', '—', ':', '|', '.', '_').trim()
+            return t.isEmpty() || GENERIC_EP.matches(t)
+        }
+        private val GENERIC_EP = Regex(
+            "(?i)(s\\d{1,3}\\s*[-.]?\\s*e\\d{1,4}|\\d{1,3}x\\d{1,4}|t\\d{1,3}\\s*[-.]?\\s*e(p)?\\d{1,4}|" +
+                "(epis[oó]dio|episode|ep\\.?|cap[ií]tulo|cap\\.?|chapter)\\s*\\d{1,4}|\\d{1,4})"
+        )
+
         /** Tira marcações do provedor ("[L]", "4K", "(2019)", "BR:") antes de buscar pelo nome. */
         fun norm(title: String): String = title
             .replace(Regex("\\[[^\\]]*\\]|\\([^)]*\\)"), " ")
@@ -291,4 +338,16 @@ fun rememberSharedPlaceholder(key: Any, urls: List<String>): Boolean {
         }.getOrDefault(false)
     }
     return shared
+}
+
+/** Nomes reais dos episódios de [seriesTitle], só buscados quando [needed]. */
+@Composable
+fun rememberEpisodeNames(key: Any, seriesTitle: String, needed: Boolean): Map<String, String> {
+    val ctx = LocalContext.current.applicationContext
+    val names by produceState(emptyMap<String, String>(), key, needed) {
+        if (needed) value = runCatching {
+            EntryPointAccessors.fromApplication(ctx, ArtworkEntryPoint::class.java).artwork().episodeNames(seriesTitle)
+        }.getOrDefault(emptyMap())
+    }
+    return names
 }
