@@ -2,6 +2,7 @@ package com.iptv.app.ui.home
 
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
+import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -532,7 +533,9 @@ fun HomeScreen(
                 }
             }
             }
-            if (v5 && v5Touch && !v5FullDetail) {
+            // Com o teclado aberto a barra some: não rouba espaço do campo sendo digitado.
+            val imeOpen = androidx.compose.foundation.layout.WindowInsets.ime.getBottom(androidx.compose.ui.platform.LocalDensity.current) > 0
+            if (v5 && v5Touch && !v5FullDetail && !imeOpen) {
                 com.iptv.app.ui.v5.V5BottomBar(
                     items = v5PhoneItems(visibleTabs),
                     selectedKey = selectedKey,
