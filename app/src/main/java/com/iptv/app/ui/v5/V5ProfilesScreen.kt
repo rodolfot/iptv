@@ -74,7 +74,7 @@ fun V5ProfilesScreen(
 ) {
     val p = LocalAppPalette.current
     val dim = rememberTvDim()
-    val phone = dim.formFactor == FormFactor.Phone
+    val phone = v5Compact()
     val s by vm.state.collectAsState()
     val unlimited = rememberHasPremium(PremiumFeature.UNLIMITED_PROFILES)
     var manage by remember { mutableStateOf(false) }

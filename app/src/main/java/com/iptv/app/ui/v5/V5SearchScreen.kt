@@ -87,7 +87,7 @@ fun V5SearchScreen(
 ) {
     val p = LocalAppPalette.current
     val dim = rememberTvDim()
-    val phone = dim.formFactor == FormFactor.Phone
+    val phone = v5Compact()
     val state by vm.state.collectAsState()
     val history by vm.history.collectAsState()
     val voice = com.iptv.app.voice.LocalVoice.current

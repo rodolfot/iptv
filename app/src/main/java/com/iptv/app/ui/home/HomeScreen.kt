@@ -8,6 +8,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -319,7 +320,10 @@ fun HomeScreen(
             modifier = Modifier
                 .fillMaxSize()
                 .windowInsetsPadding(
-                    WindowInsets.safeDrawing.only(
+                    // Modelo Novo no toque: a barra inferior pinta até a borda e cuida do
+                    // espaço da barra de gestos; o resto da tela ganha a margem aqui.
+                    if (v5 && v5Touch) WindowInsets.safeDrawing.only(WindowInsetsSides.Horizontal)
+                    else WindowInsets.safeDrawing.only(
                         WindowInsetsSides.Horizontal + WindowInsetsSides.Bottom
                     )
                 )
@@ -541,6 +545,9 @@ fun HomeScreen(
                     selectedKey = selectedKey,
                     onSelected = selectTab
                 )
+            } else if (v5 && v5Touch) {
+                // Sem a barra (detalhe aberto ou teclado): reserva o espaço do teclado/gestos.
+                Spacer(Modifier.windowInsetsBottomHeight(WindowInsets.safeDrawing))
             }
         }
         // O chip de horário de hora em hora fica na raiz do app (AppNav), para

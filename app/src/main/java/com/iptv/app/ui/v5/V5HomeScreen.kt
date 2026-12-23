@@ -119,6 +119,8 @@ fun V5HomeScreen(
     // Destaque cabe na área visível (celular/tablet deitado tem pouca altura): sobra
     // uma faixa para a primeira fileira aparecer embaixo.
     androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize()) {
+    // Tablet em pé: destaque no formato do celular (texto largo, imagem de fundo).
+    val heroPhone = phone || maxWidth < 700.dp
     val heroH = (maxHeight - 56.dp).coerceIn(190.dp, if (phone) 240.dp else 300.dp)
     Column(
         Modifier
@@ -155,7 +157,7 @@ fun V5HomeScreen(
                     secondaryIcon = Icons.AutoMirrored.Filled.List,
                     onSecondary = { onOpenSeries(SeriesOpenArgs(e.seriesId, e.title, e.coverUrl, e.lastSeasonNumber, e.lastEpisodeId)) },
                     focus = heroFocus,
-                    phone = phone,
+                    phone = heroPhone,
                     height = heroH,
                     pad = pad
                 )
@@ -183,12 +185,12 @@ fun V5HomeScreen(
                     secondaryIcon = Icons.Filled.Info,
                     onSecondary = { onOpenMovie(args) },
                     focus = heroFocus,
-                    phone = phone,
+                    phone = heroPhone,
                     height = heroH,
                     pad = pad
                 )
             }
-            null -> V5Welcome(onNavigate, heroFocus, phone, heroH, pad)
+            null -> V5Welcome(onNavigate, heroFocus, heroPhone, heroH, pad)
         }
 
         // ---------- Continuar assistindo ----------

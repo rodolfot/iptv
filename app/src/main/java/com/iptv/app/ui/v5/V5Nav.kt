@@ -213,7 +213,7 @@ fun V5BottomBar(items: List<V5PhoneItem>, selectedKey: String, onSelected: (Stri
         Modifier
             .fillMaxWidth()
             .background(p.surface)
-            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
+            .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom))
             .height(72.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
