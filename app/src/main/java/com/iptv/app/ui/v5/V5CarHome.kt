@@ -76,84 +76,134 @@ fun V5CarHome(
         PlayerArgs(kind = PlayerKind.LIVE, streamId = ch.channelId, title = ch.name, containerExtension = null, posterUrl = ch.logoUrl, categoryId = ch.categoryId)
     )
 
-    Row(
-        Modifier.fillMaxSize().padding(16.dp),
-        horizontalArrangement = Arrangement.spacedBy(16.dp)
-    ) {
-        // ---------- Último canal ----------
-        Column(
-            Modifier
-                .weight(0.42f)
-                .fillMaxHeight()
-                .clip(RoundedCornerShape(20.dp))
-                .background(p.surface)
-                .padding(20.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp)
-        ) {
-            if (driving) {
-                Row(
-                    Modifier.clip(RoundedCornerShape(50)).background(p.primary).padding(horizontal = 14.dp, vertical = 6.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Icon(Icons.Filled.DirectionsCar, null, tint = p.onPrimary, modifier = Modifier.size(18.dp))
-                    Text(stringResource(R.string.v5_car_moving), color = p.onPrimary, style = MaterialTheme.typography.labelLarge)
-                }
+    androidx.compose.foundation.layout.BoxWithConstraints(Modifier.fillMaxSize().padding(16.dp)) {
+        // Painel largo (paisagem, o normal na central): lado a lado.
+        // Estreito (retrato): o último canal em cima, compacto, e os blocos embaixo.
+        val narrow = maxWidth < 600.dp
+        val columns = if (maxWidth < 420.dp) 1 else 2
+        if (narrow) {
+            Column(verticalArrangement = Arrangement.spacedBy(14.dp)) {
+                CarNowPanel(last, driving, now, fmt, compact = true, onPlay = { play(it) }, modifier = Modifier.fillMaxWidth())
+                CarFavorites(favorites.isEmpty(), tiles, last, voice, columns, vm, onPlay = { play(it) }, modifier = Modifier.weight(1f))
             }
-            Text(stringResource(R.string.v5_car_last), color = p.textSecondary, style = MaterialTheme.typography.labelLarge)
-            if (last != null) {
-                Box(Modifier.size(96.dp).clip(RoundedCornerShape(16.dp)).background(p.surfaceHigh)) {
-                    V5Image(last.logoUrl, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit, fallback = last.name)
-                }
-                Text(last.name, color = p.text, style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
+        } else {
+            Row(horizontalArrangement = Arrangement.spacedBy(16.dp)) {
+                CarNowPanel(last, driving, now, fmt, compact = false, onPlay = { play(it) }, modifier = Modifier.weight(0.42f).fillMaxHeight())
+                CarFavorites(favorites.isEmpty(), tiles, last, voice, columns, vm, onPlay = { play(it) }, modifier = Modifier.weight(0.58f).fillMaxHeight())
+            }
+        }
+    }
+}
+
+@Composable
+private fun CarNowPanel(
+    last: V5LiveNow?,
+    driving: Boolean,
+    now: Long,
+    fmt: java.text.DateFormat,
+    compact: Boolean,
+    onPlay: (V5LiveNow) -> Unit,
+    modifier: Modifier
+) {
+    val p = LocalAppPalette.current
+    Column(
+        modifier
+            .clip(RoundedCornerShape(20.dp))
+            .background(p.surface)
+            .padding(if (compact) 14.dp else 20.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 12.dp)
+    ) {
+        if (driving) {
+            Row(
+                Modifier.clip(RoundedCornerShape(50)).background(p.primary).padding(horizontal = 14.dp, vertical = 6.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(Icons.Filled.DirectionsCar, null, tint = p.onPrimary, modifier = Modifier.size(18.dp))
+                Text(stringResource(R.string.v5_car_moving), color = p.onPrimary, style = MaterialTheme.typography.labelLarge)
+            }
+        }
+        Text(stringResource(R.string.v5_car_last), color = p.textSecondary, style = MaterialTheme.typography.labelLarge)
+        if (last != null) {
+            val logoSize = if (compact) 72.dp else 96.dp
+            @Composable
+            fun Info(m: Modifier) = Column(m, verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text(last.name, color = p.text, style = (if (compact) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall).copy(fontWeight = FontWeight.Bold), maxLines = 2, overflow = TextOverflow.Ellipsis)
                 last.show?.let { Text(it, color = p.text.copy(alpha = 0.85f), style = MaterialTheme.typography.titleMedium, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                 if (last.stopMs > 0) {
                     Text(stringResource(R.string.v5_until, fmt.format(java.util.Date(last.stopMs))), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium)
                     last.percent(now)?.let { V5Progress(it) }
                 }
-                Spacer(Modifier.weight(1f))
-                V5Button(stringResource(R.string.v5_car_play), { play(last) }, Modifier.fillMaxWidth(), icon = Icons.Filled.PlayArrow, big = true)
+            }
+            if (compact) {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    Box(Modifier.size(logoSize).clip(RoundedCornerShape(16.dp)).background(p.surfaceHigh)) {
+                        V5Image(last.logoUrl, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, fallback = last.name)
+                    }
+                    Info(Modifier.weight(1f))
+                }
+                V5Button(stringResource(R.string.v5_car_play), { onPlay(last) }, Modifier.fillMaxWidth(), icon = Icons.Filled.PlayArrow, big = true)
             } else {
+                Box(Modifier.size(logoSize).clip(RoundedCornerShape(16.dp)).background(p.surfaceHigh)) {
+                    V5Image(last.logoUrl, Modifier.fillMaxSize().padding(8.dp), contentScale = ContentScale.Fit, fallback = last.name)
+                }
+                Info(Modifier)
                 Spacer(Modifier.weight(1f))
+                V5Button(stringResource(R.string.v5_car_play), { onPlay(last) }, Modifier.fillMaxWidth(), icon = Icons.Filled.PlayArrow, big = true)
             }
-            Text(stringResource(R.string.v5_car_wheel_hint), color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
+        } else if (!compact) {
+            Spacer(Modifier.weight(1f))
         }
+        Text(stringResource(R.string.v5_car_wheel_hint), color = p.textSecondary, style = MaterialTheme.typography.bodySmall)
+    }
+}
 
-        // ---------- Favoritos ----------
-        Column(Modifier.weight(0.58f).fillMaxHeight(), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
-                Text(
-                    stringResource(if (favorites.isEmpty()) R.string.recent_channels else R.string.tab_favorites),
-                    color = p.text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                    modifier = Modifier.weight(1f)
-                )
-                if (voice != null) V5Button(stringResource(R.string.v5_car_talk), voice, icon = Icons.Filled.Mic, big = true)
-            }
-            if (tiles.isEmpty()) {
-                Text(stringResource(R.string.v5_car_empty), color = p.textSecondary, style = MaterialTheme.typography.titleMedium)
-            }
-            LazyVerticalGrid(
-                columns = GridCells.Fixed(2),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
-                contentPadding = PaddingValues(bottom = 8.dp)
-            ) {
-                items(tiles, key = { it.channelId }) { ch ->
-                    val info by produceState(ch, ch.channelId) { value = vm.nowFor(ch.channelId) ?: ch }
-                    val playing = ch.channelId == last?.channelId
-                    V5Card(onClick = { play(ch) }, modifier = Modifier.fillMaxWidth().height(96.dp), shape = RoundedCornerShape(16.dp)) {
-                        Row(
-                            Modifier.fillMaxSize().background(if (playing) p.primaryContainer else p.surface).padding(12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(p.surfaceHigh)) {
-                                V5Image(ch.logoUrl, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, fallback = ch.name)
-                            }
-                            Column(Modifier.weight(1f)) {
-                                Text(ch.name, color = p.text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                info.show?.let { Text(it, color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
-                            }
+@Composable
+private fun CarFavorites(
+    showingRecent: Boolean,
+    tiles: List<V5LiveNow>,
+    last: V5LiveNow?,
+    voice: (() -> Unit)?,
+    columns: Int,
+    vm: V5HomeViewModel,
+    onPlay: (V5LiveNow) -> Unit,
+    modifier: Modifier
+) {
+    val p = LocalAppPalette.current
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            Text(
+                stringResource(if (showingRecent) R.string.recent_channels else R.string.tab_favorites),
+                color = p.text, style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+                maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.weight(1f)
+            )
+            if (voice != null) V5Button(stringResource(R.string.v5_car_talk), voice, icon = Icons.Filled.Mic, big = true)
+        }
+        if (tiles.isEmpty()) {
+            Text(stringResource(R.string.v5_car_empty), color = p.textSecondary, style = MaterialTheme.typography.titleMedium)
+        }
+        LazyVerticalGrid(
+            columns = GridCells.Fixed(columns),
+            horizontalArrangement = Arrangement.spacedBy(12.dp),
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+            contentPadding = PaddingValues(bottom = 8.dp)
+        ) {
+            items(tiles, key = { it.channelId }) { ch ->
+                val info by produceState(ch, ch.channelId) { value = vm.nowFor(ch.channelId) ?: ch }
+                val playing = ch.channelId == last?.channelId
+                V5Card(onClick = { onPlay(ch) }, modifier = Modifier.fillMaxWidth().height(96.dp), shape = RoundedCornerShape(16.dp)) {
+                    Row(
+                        Modifier.fillMaxSize().background(if (playing) p.primaryContainer else p.surface).padding(12.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(12.dp)
+                    ) {
+                        Box(Modifier.size(64.dp).clip(RoundedCornerShape(12.dp)).background(p.surfaceHigh)) {
+                            V5Image(ch.logoUrl, Modifier.fillMaxSize().padding(6.dp), contentScale = ContentScale.Fit, fallback = ch.name)
+                        }
+                        Column(Modifier.weight(1f)) {
+                            Text(ch.name, color = p.text, style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            info.show?.let { Text(it, color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                         }
                     }
                 }
@@ -161,4 +211,3 @@ fun V5CarHome(
         }
     }
 }
-

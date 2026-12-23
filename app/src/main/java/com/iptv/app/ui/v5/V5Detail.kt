@@ -17,6 +17,11 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.only
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -153,6 +158,13 @@ fun V5SeriesDetail(
     val cover = rememberArtwork(d.coverUrl ?: info?.cover?.takeIf { it.isNotBlank() }, "s" + d.seriesId) { series(d.title, info?.releaseDate?.take(4)) }
     val image = if (lite) cover else info?.backdropPath?.firstOrNull { it.isNotBlank() } ?: cover
     val now = System.currentTimeMillis()
+    // A mesma imagem em vários episódios é a "sem foto" do provedor: trata como sem imagem.
+    val placeholderPosters = remember(d.episodesBySeason) {
+        d.episodesBySeason.values.flatten().mapNotNull { it.poster }.groupingBy { it }.eachCount().filterValues { it >= 2 }.keys
+    }
+    val allPosters = remember(d.episodesBySeason) { d.episodesBySeason.values.flatten().mapNotNull { it.poster?.takeIf(String::isNotBlank) } }
+    val noEpisodeImages = rememberSharedPlaceholder("s" + d.seriesId, allPosters)
+    fun ep(e: Episode) = if (e.poster != null && (noEpisodeImages || e.poster in placeholderPosters)) e.copy(poster = null) else e
 
     fun play(e: Episode, startMs: Long = 0L) = onPlay(
         PlayerArgs(
@@ -187,7 +199,9 @@ fun V5SeriesDetail(
             DetailBackdrop(image, phone, if (phone) 260.dp else 340.dp) {
                 V5IconButton(
                     Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack,
-                    Modifier.align(Alignment.TopStart).padding(dim.ScreenPadding, 12.dp)
+                    Modifier.align(Alignment.TopStart)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                        .padding(dim.ScreenPadding, 12.dp)
                 )
                 Column(
                     Modifier
@@ -279,7 +293,7 @@ fun V5SeriesDetail(
         } else if (phone) {
             items(episodes, key = { it.id }) { e ->
                 EpisodeRowPhone(
-                    e, d.episodePercents[e.id], e.id in d.watchedEpisodes,
+                    ep(e), d.episodePercents[e.id], e.id in d.watchedEpisodes,
                     isNew = (e.addedAtMs ?: 0) > now - NEW_EPISODE_WINDOW_MS,
                     seriesTitle = d.title,
                     fallbackImage = cover,
@@ -297,7 +311,7 @@ fun V5SeriesDetail(
                 items(episodes.size, key = { episodes[it].id }) { i ->
                     val e = episodes[i]
                     EpisodeCard(
-                        e, d.episodePercents[e.id], e.id in d.watchedEpisodes,
+                        ep(e), d.episodePercents[e.id], e.id in d.watchedEpisodes,
                         isNew = (e.addedAtMs ?: 0) > now - NEW_EPISODE_WINDOW_MS,
                         seriesTitle = d.title,
                         fallbackImage = cover,
@@ -417,7 +431,9 @@ fun V5MovieDetail(
             DetailBackdrop(image, phone, if (phone) 260.dp else 360.dp) {
                 V5IconButton(
                     Icons.AutoMirrored.Filled.ArrowBack, stringResource(R.string.back), onBack,
-                    Modifier.align(Alignment.TopStart).padding(dim.ScreenPadding, 12.dp)
+                    Modifier.align(Alignment.TopStart)
+                        .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Top))
+                        .padding(dim.ScreenPadding, 12.dp)
                 )
                 Column(
                     Modifier.align(Alignment.BottomStart).padding(horizontal = dim.ScreenPadding).fillMaxWidth(if (phone) 0.95f else 0.55f),

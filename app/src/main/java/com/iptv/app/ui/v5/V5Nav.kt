@@ -48,6 +48,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.iptv.app.R
 import com.iptv.app.ui.common.AnimatedTartaLogo
 import com.iptv.app.ui.common.rememberTvDim
@@ -213,7 +214,7 @@ fun V5BottomBar(items: List<V5PhoneItem>, selectedKey: String, onSelected: (Stri
             .fillMaxWidth()
             .background(p.surface)
             .windowInsetsPadding(WindowInsets.safeDrawing.only(WindowInsetsSides.Bottom + WindowInsetsSides.Horizontal))
-            .height(64.dp),
+            .height(72.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
         items.forEach { item ->
@@ -222,7 +223,7 @@ fun V5BottomBar(items: List<V5PhoneItem>, selectedKey: String, onSelected: (Stri
                 Modifier
                     .weight(1f)
                     .clickable { onSelected(item.keys.first()) }
-                    .padding(vertical = 6.dp),
+                    .padding(vertical = 4.dp, horizontal = 2.dp),
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(2.dp)
             ) {
@@ -238,7 +239,10 @@ fun V5BottomBar(items: List<V5PhoneItem>, selectedKey: String, onSelected: (Stri
                     stringResource(item.label),
                     color = if (selected) p.text else p.textSecondary,
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = if (selected) FontWeight.Bold else FontWeight.Normal),
-                    maxLines = 1
+                    maxLines = 2,
+                    lineHeight = 12.sp,
+                    overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis,
+                    textAlign = androidx.compose.ui.text.style.TextAlign.Center
                 )
             }
         }

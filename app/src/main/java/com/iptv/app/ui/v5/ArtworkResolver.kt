@@ -150,6 +150,45 @@ class ArtworkResolver @Inject constructor(
         }
     }
 
+    /**
+     * Alguns provedores dão um endereço diferente por episódio que serve sempre a
+     * mesma figura de "sem foto". Baixa até 3 deles: se dois tiverem o mesmo
+     * conteúdo, a série inteira está sem imagem de episódio. Fica guardado.
+     */
+    suspend fun sharedPlaceholder(key: String, urls: List<String>): Boolean {
+        val pk = "p:$key"
+        if (prefs.contains(pk)) return prefs.getBoolean(pk, false)
+        val sample = urls.distinct().take(3)
+        if (sample.size < 2) return false
+        val hashes = sample.mapNotNull { hashOf(it) }
+        if (hashes.size < 2) return false // rede falhou: tenta de novo outra vez
+        val shared = hashes.size != hashes.toSet().size
+        prefs.edit().putBoolean(pk, shared).apply()
+        return shared
+    }
+
+    private suspend fun hashOf(url: String): String? = net.withPermit {
+        withContext(Dispatchers.IO) {
+            runCatching {
+                http.newCall(Request.Builder().url(url).header("User-Agent", "TartaTV/5 (Android)").build()).execute().use { r ->
+                    if (!r.isSuccessful) return@runCatching null
+                    val bytes = r.body?.byteStream()?.use { it.readNBytesCompat(2 shl 20) } ?: return@runCatching null
+                    java.security.MessageDigest.getInstance("SHA-1").digest(bytes).joinToString("") { "%02x".format(it) }
+                }
+            }.getOrNull()
+        }
+    }
+
+    private fun java.io.InputStream.readNBytesCompat(max: Int): ByteArray {
+        val out = java.io.ByteArrayOutputStream()
+        val buf = ByteArray(16 * 1024)
+        while (out.size() < max) {
+            val n = read(buf); if (n < 0) break
+            out.write(buf, 0, n)
+        }
+        return out.toByteArray()
+    }
+
     private suspend fun tvmazeShow(title: String): JSONObject? {
         val url = "https://api.tvmaze.com/singlesearch/shows".toHttpUrl().newBuilder()
             .addQueryParameter("q", norm(title)).build().toString()
@@ -240,4 +279,16 @@ fun rememberArtwork(url: String?, key: Any, resolve: suspend ArtworkResolver.() 
         }.getOrNull()
     }
     return found
+}
+
+/** true quando os pôsteres dos episódios de [key] são todos a figura "sem foto" do provedor. */
+@Composable
+fun rememberSharedPlaceholder(key: Any, urls: List<String>): Boolean {
+    val ctx = LocalContext.current.applicationContext
+    val shared by produceState(false, key, urls.size) {
+        if (urls.size >= 2) value = runCatching {
+            EntryPointAccessors.fromApplication(ctx, ArtworkEntryPoint::class.java).artwork().sharedPlaceholder(key.toString(), urls)
+        }.getOrDefault(false)
+    }
+    return shared
 }
