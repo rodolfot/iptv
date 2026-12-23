@@ -6,6 +6,18 @@ Formato baseado em [Keep a Changelog](https://keepachangelog.com/pt-BR/1.1.0/), 
 
 ## [Unreleased]
 
+### Added
+
+- **Dois modelos de telas**: Configurações → Aparência → "Modelo de telas" escolhe entre **Novo** e **Legado** (as telas de antes, sem mudança). A troca vale na hora e é separada da paleta de cores. Quem atualiza entra no Novo e vê um aviso, uma vez só, de que pode voltar ao Legado; instalação nova não vê o aviso.
+- **Início novo** (modelo Novo): destaque com o que você estava vendo ("Continuar T1E8 · faltam 20 min" ou o filme), fileiras "Continuar assistindo", "Ao vivo agora" (favoritos e recentes com o programa atual e o progresso) e "Minha lista". Sem nada assistido, um destaque de boas-vindas com Ao Vivo, Filmes e Séries.
+- **Detalhe de série e de filme novos**: imagem de fundo, sinopse, botão principal "Continuar"/"Assistir", Minha lista e Favorito, temporadas em botões e episódios com progresso, "assistido" e selo "Novo" (até 7 dias).
+- **Mini-guia no Ao Vivo**: ← (ou OK) no controle, ou o botão de lista no toque, abre um painel ao lado do vídeo com os canais da categoria, Favoritos e Recentes, cada um com o programa de agora e o próximo. Escolher troca de canal sem sair do vídeo; → ou Voltar fecha.
+- **Busca nova**: campo grande, microfone, filtros (Tudo, Canais, Filmes, Séries) e resultados agrupados: "Ao vivo" com o programa atual e "Séries e filmes" com as capas. Antes de digitar, sugestões do histórico.
+- **"Quem está assistindo?"**: com 2 perfis ou mais, aparece ao abrir o app e ao tocar no avatar. Sair de um perfil Infantil para outro pede o PIN. "Novo perfil" e "Gerenciar perfis" ficam ocultos no Infantil.
+- **Início e navegação no celular**: barra inferior (Início, Ao Vivo, Filmes e séries, Busca, Minha lista), barra de cima com Configurações e avatar e segmentos Filmes|Séries e Favoritos|Lista. A barra inferior some com o teclado aberto.
+- **Modo carro** (modelo Novo, central multimídia): abre sozinho no carro com o último canal ("Tocar"), as dicas do volante, o botão "Falar" e os canais favoritos (ou recentes) em blocos grandes com o programa atual. Em movimento mostra "só áudio". Ajusta-se à tela deitada ou em pé.
+- **Imagem para o que veio sem imagem** (modelo Novo): série, filme ou episódio sem capa, ou com a figura genérica de "sem foto" do provedor, ganha a imagem buscada na internet pelo título (TVMaze para séries e episódios; catálogo do iTunes e Wikipédia para filmes). Só o título vai na consulta, nada do usuário. Sem resultado, usa um quadro dos primeiros minutos do próprio vídeo (≈3 min no episódio, ≈5 min no filme). Fica guardado no aparelho; o "não achou" é tentado de novo após 7 dias. No modo leve não tira quadro do vídeo.
+
 ## [4.4.0] — 2026-12-22
 
 ### Changed

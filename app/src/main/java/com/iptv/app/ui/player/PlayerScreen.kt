@@ -437,6 +437,12 @@ class PlayerViewModel @Inject constructor(
         viewModelScope.launch { playMovie(target, s.movieSiblings, s.movieIndex + delta) }
     }
 
+    /** Mini-guia do modelo Novo (5.0): vai direto a um canal de uma lista. */
+    fun jumpLive(siblings: List<LiveNav>, index: Int) {
+        val target = siblings.getOrNull(index) ?: return
+        viewModelScope.launch { playLive(target.streamId, target.name, siblings, index) }
+    }
+
     /** Troca o formato (HLS/TS) do canal Ao Vivo atual, salva como override e
      *  recarrega a reprodução com a nova URL. */
     fun setLiveFormat(format: com.iptv.app.data.prefs.StreamFormat) {
@@ -1131,6 +1137,10 @@ fun PlayerScreen(
     var chromeTick by remember { mutableStateOf(0) }
     // Foco no aviso "Próximo episódio" (botões Assistir agora / Cancelar).
     var bannerHasFocus by remember { mutableStateOf(false) }
+    // Mini-guia do Ao Vivo (modelo de telas Novo, 5.0): ← ou OK abre.
+    val v5Guide = com.iptv.app.ui.v5.LocalAppLayout.current == com.iptv.app.ui.v5.AppLayout.NEW && state.isLive
+    var guideOpen by remember { mutableStateOf(false) }
+    LaunchedEffect(v5Guide) { if (!v5Guide) guideOpen = false }
     // Title overlay fades out 5s after the player opens (and again 5s after
     // controls reappear). The back button stays with the controls, but the
     // title shouldn't linger over the picture.
@@ -1407,6 +1417,15 @@ fun PlayerScreen(
                 // Intercept Back before the underlying PlayerView's controller
                 // can steal it (otherwise the first Back just dismisses the
                 // controller chrome and the user has to press Back twice).
+                if (guideOpen) {
+                    // O mini-guia trata as teclas (Voltar fecha).
+                    if (evt.key == Key.Back || evt.key == Key.Escape || evt.key.nativeKeyCode == KeyEvent.KEYCODE_BACK) {
+                        guideOpen = false
+                        runCatching { focusRequester.requestFocus() }
+                        return@onPreviewKeyEvent true
+                    }
+                    return@onPreviewKeyEvent false
+                }
                 if (evt.key == Key.Back || evt.key == Key.Escape ||
                     evt.key.nativeKeyCode == KeyEvent.KEYCODE_BACK) {
                     onMinimize()
@@ -1418,6 +1437,14 @@ fun PlayerScreen(
                 // Filme/episódio: qualquer tecla mostra os controles.
                 if (vodChrome) showChrome()
                 val overlayFocused = overlayHasFocus || bannerHasFocus
+                if (v5Guide && !overlayFocused && adBreak == null && (
+                        evt.key == Key.DirectionLeft || evt.key == Key.DirectionCenter || evt.key == Key.Enter ||
+                            evt.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_LEFT ||
+                            evt.key.nativeKeyCode == KeyEvent.KEYCODE_DPAD_CENTER)
+                ) {
+                    guideOpen = true
+                    return@onPreviewKeyEvent true
+                }
                 // Teclas de mídia do controle, do teclado e do volante:
                 // CH+/CH− e ⏭/⏮ trocam de canal no Ao Vivo e de episódio/
                 // filme no VOD.
@@ -1768,6 +1795,35 @@ fun PlayerScreen(
                 },
                 onDismiss = { showTracks = false }
             )
+        }
+        if (v5Guide && !inPip) {
+            if (guideOpen) {
+                com.iptv.app.ui.v5.V5LiveMiniGuide(
+                    currentStreamId = state.liveStreamId,
+                    siblings = state.liveSiblings,
+                    categoryName = state.items.firstOrNull()?.category,
+                    onPick = { list, index ->
+                        guideOpen = false
+                        vm.jumpLive(list, index)
+                        runCatching { focusRequester.requestFocus() }
+                    },
+                    onClose = {
+                        guideOpen = false
+                        runCatching { focusRequester.requestFocus() }
+                    }
+                )
+            } else if (dim.useTouchUi && controlsVisible) {
+                // No toque: botão do guia na lateral esquerda.
+                com.iptv.app.ui.v5.V5IconButton(
+                    com.iptv.app.ui.v5.V5GuideIcon,
+                    androidx.compose.ui.res.stringResource(com.iptv.app.R.string.v5_guide),
+                    { guideOpen = true },
+                    Modifier
+                        .align(Alignment.CenterStart)
+                        .safeDrawingPadding()
+                        .padding(start = 16.dp)
+                )
+            }
         }
         // Banner pequeno no canto inferior direito durante os últimos 10s
         // antes da transição automática. O usuário pediu o aviso pra não
