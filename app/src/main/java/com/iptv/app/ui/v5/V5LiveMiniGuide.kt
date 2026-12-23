@@ -179,7 +179,7 @@ fun V5LiveMiniGuide(
     Box(
         Modifier
             .fillMaxSize()
-            .background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.92f), 0.5f to Color.Black.copy(alpha = 0.6f), 0.75f to Color.Transparent))
+            .background(Brush.horizontalGradient(0f to Color.Black.copy(alpha = 0.94f), 0.45f to Color.Black.copy(alpha = 0.85f), 0.7f to Color.Transparent))
             .clickable(onClick = onClose, indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() })
     ) {
         Column(

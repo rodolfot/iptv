@@ -150,7 +150,8 @@ fun V5SeriesDetail(
         ?: seasons.firstOrNull()?.seasonNumber
     val episodes = selected?.let { d.episodesBySeason[it] }.orEmpty()
     val info = d.info
-    val image = if (lite) d.coverUrl ?: info?.cover else info?.backdropPath?.firstOrNull { it.isNotBlank() } ?: d.coverUrl ?: info?.cover
+    val cover = rememberArtwork(d.coverUrl ?: info?.cover?.takeIf { it.isNotBlank() }, "s" + d.seriesId) { series(d.title, info?.releaseDate?.take(4)) }
+    val image = if (lite) cover else info?.backdropPath?.firstOrNull { it.isNotBlank() } ?: cover
     val now = System.currentTimeMillis()
 
     fun play(e: Episode, startMs: Long = 0L) = onPlay(
@@ -280,7 +281,8 @@ fun V5SeriesDetail(
                 EpisodeRowPhone(
                     e, d.episodePercents[e.id], e.id in d.watchedEpisodes,
                     isNew = (e.addedAtMs ?: 0) > now - NEW_EPISODE_WINDOW_MS,
-                    fallbackImage = d.coverUrl,
+                    seriesTitle = d.title,
+                    fallbackImage = cover,
                     onClick = { play(e) }
                 )
             }
@@ -297,7 +299,8 @@ fun V5SeriesDetail(
                     EpisodeCard(
                         e, d.episodePercents[e.id], e.id in d.watchedEpisodes,
                         isNew = (e.addedAtMs ?: 0) > now - NEW_EPISODE_WINDOW_MS,
-                        fallbackImage = d.coverUrl,
+                        seriesTitle = d.title,
+                        fallbackImage = cover,
                         modifier = if (i == focusIndex) Modifier.focusRequester(episodeFocus) else Modifier,
                         onClick = { play(e) }
                     )
@@ -313,15 +316,17 @@ private fun EpisodeCard(
     percent: Int?,
     watched: Boolean,
     isNew: Boolean,
+    seriesTitle: String,
     fallbackImage: String?,
     modifier: Modifier = Modifier,
     onClick: () -> Unit
 ) {
     val p = LocalAppPalette.current
     val w = 250.dp
+    val thumb = rememberArtwork(e.poster, "e" + e.id) { episode(seriesTitle, e.seasonNumber, e.episodeNum, e.id, e.containerExtension) } ?: fallbackImage
     Column(Modifier.width(w), verticalArrangement = Arrangement.spacedBy(5.dp)) {
         V5Card(onClick = onClick, modifier = modifier.fillMaxWidth().height(w * 9 / 16)) {
-            V5Image(e.poster ?: fallbackImage, Modifier.fillMaxSize(), fallback = "E${e.episodeNum}")
+            V5Image(thumb, Modifier.fillMaxSize(), fallback = "E${e.episodeNum}")
             Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.7f))))
             Row(Modifier.align(Alignment.TopStart).padding(8.dp), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 if (isNew) V5Badge(stringResource(R.string.v5_new))
@@ -345,15 +350,17 @@ private fun EpisodeRowPhone(
     percent: Int?,
     watched: Boolean,
     isNew: Boolean,
+    seriesTitle: String,
     fallbackImage: String?,
     onClick: () -> Unit
 ) {
     val p = LocalAppPalette.current
     val dim = rememberTvDim()
+    val thumb = rememberArtwork(e.poster, "e" + e.id) { episode(seriesTitle, e.seasonNumber, e.episodeNum, e.id, e.containerExtension) } ?: fallbackImage
     V5Card(onClick = onClick, modifier = Modifier.fillMaxWidth().padding(horizontal = dim.ScreenPadding, vertical = 5.dp)) {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(Modifier.width(140.dp).height(79.dp)) {
-                V5Image(e.poster ?: fallbackImage, Modifier.fillMaxSize(), fallback = "E${e.episodeNum}")
+                V5Image(thumb, Modifier.fillMaxSize(), fallback = "E${e.episodeNum}")
                 if (percent != null && percent > 0) V5Progress(percent, Modifier.align(Alignment.BottomCenter).padding(4.dp), height = 3.dp)
                 if (watched) Icon(Icons.Filled.CheckCircle, null, tint = p.primary, modifier = Modifier.align(Alignment.TopEnd).padding(4.dp).size(18.dp))
             }
@@ -399,8 +406,10 @@ fun V5MovieDetail(
         if (!dim.useTouchUi) { delay(60); runCatching { primaryFocus.requestFocus() } }
     }
     val info = state.info
-    val image = if (lite) args.posterUrl ?: info?.movieImage
-        else info?.backdropPath?.firstOrNull { it.isNotBlank() } ?: info?.movieImage ?: args.posterUrl
+    val poster = rememberArtwork(args.posterUrl ?: info?.movieImage?.takeIf { it.isNotBlank() }, "m" + args.streamId) {
+        movie(args.title, info?.releasedate?.take(4), args.streamId, args.containerExtension)
+    }
+    val image = if (lite) poster else info?.backdropPath?.firstOrNull { it.isNotBlank() } ?: poster
     val durMs = info?.durationSecs?.toLongOrNull()?.times(1000) ?: 0L
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {

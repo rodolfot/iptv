@@ -193,7 +193,12 @@ fun V5SearchScreen(
                                         else onOpenMovie(PlayerArgs(kind = PlayerKind.MOVIE, streamId = v.id, title = v.name, containerExtension = v.ext, posterUrl = v.image, categoryId = v.categoryId))
                                     },
                                     modifier = Modifier.width(w).height(w * 3 / 2)
-                                ) { V5Image(v.image, Modifier.fillMaxSize(), fallback = v.name) }
+                                ) {
+                                    val img = rememberArtwork(v.image, (if (v.series) "s" else "m") + v.id) {
+                                        if (v.series) series(v.name, v.year) else movie(v.name, v.year, v.id, v.ext)
+                                    }
+                                    V5Image(img, Modifier.fillMaxSize(), fallback = v.name)
+                                }
                                 Text(v.name, color = p.text, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                                 Text(
                                     stringResource(if (v.series) R.string.v5_series else R.string.v5_movie) + (v.year?.takeIf { it.isNotBlank() }?.let { " · $it" } ?: ""),

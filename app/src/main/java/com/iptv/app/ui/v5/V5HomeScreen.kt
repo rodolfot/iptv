@@ -107,8 +107,10 @@ fun V5HomeScreen(
     LaunchedEffect(Unit) { while (true) { delay(30_000); now = System.currentTimeMillis() } }
 
     val heroFocus = remember { FocusRequester() }
-    LaunchedEffect(loaded, hero != null) {
-        if (loaded && !dim.useTouchUi) { delay(50); runCatching { heroFocus.requestFocus() } }
+    // Foco no botão principal do destaque (também depois de fechar o aviso do novo visual).
+    val notice by LayoutStore.noticePending.collectAsState()
+    LaunchedEffect(loaded, hero != null, notice) {
+        if (loaded && !notice && !dim.useTouchUi) { delay(80); runCatching { heroFocus.requestFocus() } }
     }
 
     val pad = dim.ScreenPadding
@@ -133,12 +135,13 @@ fun V5HomeScreen(
                 val info by produceState<V5HeroInfo?>(null, e.seriesId, lite) { value = vm.seriesHero(e.seriesId) }
                 val prog by produceState<Pair<Int, Long>?>(null, e.lastEpisodeId) { value = vm.episodeProgress(e.lastEpisodeId) }
                 val finished = prog?.first == 100
+                val cover = rememberArtwork(e.coverUrl, "s" + e.seriesId) { series(e.title, info?.year) }
                 V5Hero(
                     title = e.title,
                     kicker = stringResource(R.string.v5_series) + " · " + stringResource(R.string.v5_ep_short, e.lastSeasonNumber, e.lastEpisodeNum),
                     meta = listOfNotNull(info?.year, info?.genre, info?.rating?.takeIf { it.isNotBlank() && it != "0" }?.let { "★ $it" }),
                     synopsis = info?.plot,
-                    image = if (lite) e.coverUrl else info?.backdrop ?: e.coverUrl,
+                    image = if (lite) cover else info?.backdrop ?: cover,
                     imageIsBackdrop = !lite && info?.backdrop != null,
                     percent = prog?.first?.takeIf { !finished },
                     primaryText = if (finished) stringResource(R.string.v5_continue)
@@ -156,6 +159,7 @@ fun V5HomeScreen(
                 val e = hero.e
                 val info by produceState<V5HeroInfo?>(null, e.movieId, lite) { value = vm.movieHero(e.movieId) }
                 val pct = if (e.durationMs > 0) ((e.positionMs * 100) / e.durationMs).toInt() else 0
+                val poster = rememberArtwork(e.posterUrl, "m" + e.movieId) { movie(e.title, info?.year, e.movieId, e.containerExtension) }
                 val args = PlayerArgs(
                     kind = PlayerKind.MOVIE, streamId = e.movieId, title = e.title,
                     containerExtension = e.containerExtension, posterUrl = e.posterUrl, categoryId = e.categoryId
@@ -165,7 +169,7 @@ fun V5HomeScreen(
                     kicker = stringResource(R.string.v5_movie) + (v5Remaining(e.positionMs, e.durationMs)?.let { " · " + stringResource(R.string.v5_left, it) } ?: ""),
                     meta = listOfNotNull(info?.year, info?.genre, info?.rating?.takeIf { it.isNotBlank() && it != "0" }?.let { "★ $it" }),
                     synopsis = info?.plot,
-                    image = if (lite) e.posterUrl else info?.backdrop ?: e.posterUrl,
+                    image = if (lite) poster else info?.backdrop ?: poster,
                     imageIsBackdrop = !lite && info?.backdrop != null,
                     percent = pct,
                     primaryText = stringResource(R.string.v5_continue),
@@ -195,7 +199,7 @@ fun V5HomeScreen(
                                 title = e.title,
                                 meta = stringResource(R.string.v5_ep_short, e.lastSeasonNumber, e.lastEpisodeNum) +
                                     (left?.let { " · " + stringResource(R.string.v5_left, it) } ?: ""),
-                                imageUrl = e.coverUrl,
+                                imageUrl = rememberArtwork(e.coverUrl, "s" + e.seriesId) { series(e.title, null) },
                                 percent = prog?.first ?: 0,
                                 width = cardW,
                                 onClick = { onOpenSeries(SeriesOpenArgs(e.seriesId, e.title, e.coverUrl, e.lastSeasonNumber, e.lastEpisodeId)) }
@@ -208,7 +212,7 @@ fun V5HomeScreen(
                                 title = e.title,
                                 meta = stringResource(R.string.v5_movie) +
                                     (v5Remaining(e.positionMs, e.durationMs)?.let { " · " + stringResource(R.string.v5_left, it) } ?: ""),
-                                imageUrl = e.posterUrl,
+                                imageUrl = rememberArtwork(e.posterUrl, "m" + e.movieId) { movie(e.title, null, e.movieId, e.containerExtension) },
                                 percent = pct,
                                 width = cardW,
                                 onClick = {
@@ -270,7 +274,12 @@ fun V5HomeScreen(
                                 )
                             },
                             modifier = Modifier.width(w).height(w * 3 / 2)
-                        ) { V5Image(item.imageUrl, Modifier.fillMaxSize(), fallback = item.name) }
+                        ) {
+                            val img = rememberArtwork(item.imageUrl, item.type.name + item.id) {
+                                if (item.type == ContentType.SERIES) series(item.name, null) else movie(item.name, null, item.id, item.ext)
+                            }
+                            V5Image(img, Modifier.fillMaxSize(), fallback = item.name)
+                        }
                         Text(item.name, color = p.textSecondary, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                 }
@@ -304,7 +313,7 @@ private fun V5Hero(
     pad: Dp
 ) {
     val p = LocalAppPalette.current
-    val height = if (phone) 230.dp else 330.dp
+    val height = if (phone) 240.dp else 300.dp
     Box(
         Modifier
             .fillMaxWidth()
@@ -329,22 +338,22 @@ private fun V5Hero(
         Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.6f to Color.Transparent, 1f to p.background)))
         Column(
             Modifier
-                .align(Alignment.CenterStart)
-                .padding(horizontal = pad)
+                .align(Alignment.BottomStart)
+                .padding(start = pad, end = pad, bottom = if (phone) 8.dp else 16.dp)
                 .fillMaxWidth(if (phone) 0.92f else 0.5f),
-            verticalArrangement = Arrangement.spacedBy(if (phone) 6.dp else 10.dp)
+            verticalArrangement = Arrangement.spacedBy(if (phone) 6.dp else 8.dp)
         ) {
             V5Badge(kicker)
             Text(
                 title, color = p.text,
-                style = (if (phone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineLarge).copy(fontWeight = FontWeight.Bold),
-                maxLines = 2, overflow = TextOverflow.Ellipsis
+                style = (if (phone) MaterialTheme.typography.headlineSmall else MaterialTheme.typography.headlineMedium).copy(fontWeight = FontWeight.Bold),
+                maxLines = if (phone) 2 else 1, overflow = TextOverflow.Ellipsis
             )
             if (meta.isNotEmpty()) {
                 Text(meta.joinToString("  ·  "), color = p.textSecondary, style = MaterialTheme.typography.bodyMedium, maxLines = 1)
             }
             if (!synopsis.isNullOrBlank() && !phone) {
-                Text(synopsis, color = p.text.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                Text(synopsis, color = p.text.copy(alpha = 0.85f), style = MaterialTheme.typography.bodyMedium, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
             if (percent != null && percent in 1..99) V5Progress(percent, Modifier.width(220.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp), modifier = Modifier.padding(top = 4.dp)) {
